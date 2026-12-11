@@ -150,15 +150,21 @@ exists.
 ## Step 4 — Write the design spec
 
 Resolve the MX directory:
-- Get the repo root name: final path component of
-  `git rev-parse --show-toplevel`. If that command fails you are not in a
-  git repo: say so, ask the user for a project name, and use that
+- `<project>` is the main checkout's directory name — the final path
+  component of `dirname "$(git rev-parse --git-common-dir)"` made
+  absolute — so it stays the same inside a linked worktree. If that
+  command fails you are not in a git repo: say so, ask the user for a
+  project name, and use that
+- `<name>` is the feature name: the one the orchestrator passed, else
+  derive it from the topic (kebab-case, ≤ 4 words) and say it
 - MX = `~/.mx/<project>/` (Unix) or `%USERPROFILE%\.mx\<project>\` (Windows)
 - Create `MX/<name>/` if it does not exist. If it cannot be created or
   written, print the full spec inline in your final message and tell the
   user it was not saved — never end silently
 
-Create `MX/<name>/spec.md`.
+Create `MX/<name>/spec.md`. If one is already there, and neither this run
+nor the orchestrator that invoked you wrote it or asked you to replace it, ask first: revise that spec, or use another name — never
+overwrite it silently.
 
 Spec format:
 
