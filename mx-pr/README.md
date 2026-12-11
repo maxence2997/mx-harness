@@ -1,5 +1,7 @@
 # mx-pr
 
+> **Deprecated.** Still works in this major version. The next major version moves it into `mx-flow` and removes the standalone `/mx-pr` command.
+
 Draft a pull/merge request from the feature spec and git log, review it, then publish — or skip.
 
 ## Usage

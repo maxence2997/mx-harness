@@ -1,5 +1,7 @@
 # mx-commit
 
+> **Deprecated.** Still works in this major version. The next major version moves it into `mx-flow` and removes the standalone `/mx-commit` command.
+
 Commit all pending changes following a structured commit message convention.
 
 ## What it does

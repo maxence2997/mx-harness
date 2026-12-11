@@ -1,11 +1,10 @@
 ---
 name: mx-commit
 description: >
-  Commit all pending changes as one commit per logical concern, following the
-  project's message convention (default: type prefix, 50-char subject,
-  English). Use when the working tree may hold several changes or the
-  convention must be enforced; a single trivial change can use plain git commit.
-  Usage: /mx-commit [--auto]
+  Deprecated: still works; joins mx-flow in the next major version.
+  Commit pending changes as one commit per logical concern, following the
+  project's message convention. Use when the working tree holds several
+  changes or the convention must be enforced. Usage: /mx-commit [--auto]
 author: Maxence Yang
 github: https://github.com/maxence2997/mx-harness
 source: https://github.com/maxence2997/mx-harness/tree/main/mx-commit
@@ -27,6 +26,13 @@ if that file exists. It always exits 0 and prints nothing when there is no
 news. Show the user anything it prints. If the output starts with
 `mx-harness updated`, re-read this SKILL.md. Then continue with the skill; do
 not run the command again during this skill run, even if it reported a failure.
+
+## Deprecated
+
+This skill still works and mx-flow still calls it. The next major version
+moves it into mx-flow and removes the standalone command. When the user
+invoked it directly, say so in one line at the end of the run; under an
+orchestrator, say nothing.
 
 ## Trigger
 

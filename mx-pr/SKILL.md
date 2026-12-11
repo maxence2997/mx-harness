@@ -1,6 +1,7 @@
 ---
 name: mx-pr
 description: >
+  Deprecated: still works; joins mx-flow in the next major version.
   Draft a pull request from the feature spec and git log, then publish to
   GitHub or GitLab (Bitbucket experimental) — or hand off. Use when a feature
   branch is ready for PR, standalone or from mx-flow. Usage: /mx-pr [name]
@@ -27,6 +28,13 @@ if that file exists. It always exits 0 and prints nothing when there is no
 news. Show the user anything it prints. If the output starts with
 `mx-harness updated`, re-read this SKILL.md. Then continue with the skill; do
 not run the command again during this skill run, even if it reported a failure.
+
+## Deprecated
+
+This skill still works and mx-flow still calls it. The next major version
+moves it into mx-flow and removes the standalone command. When the user
+invoked it directly, say so in one line at the end of the run; under an
+orchestrator, say nothing.
 
 ## Trigger
 
