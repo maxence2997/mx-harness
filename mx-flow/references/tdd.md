@@ -158,7 +158,7 @@ Run /mx-review-triage with `--source review` directly (no auto-detect).
 A missing review skill is handled by SKILL.md's Phase 5b guard.
 
 GATE 3 (see SKILL.md) auto-approves the "fix" items. After fixes are
-applied:
+applied (Lite route: `references/routes.md` replaces these two bullets):
 - If fixes were made → run the test suite → back to 5a for any new tasks,
   increment iteration counter
 - If clean (no fixes needed) → exit the loop

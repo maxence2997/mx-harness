@@ -13,8 +13,13 @@ MAIN_ROOT=$(cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd)
 cd "$MAIN_ROOT"
 ```
 
-(in a normal checkout MAIN_ROOT resolves to the same directory as
-REPO_ROOT)
+(MAIN_ROOT as in SKILL.md's path resolution)
+
+`<branch-name>` and `<base-branch>` below are the `Branch:` and `Base:`
+lines of `.mx/<name>/plan.md` (strip `origin/` from the base). No plan, or
+a plan without them: take the branch from
+`git -C <WORKTREE> branch --show-current` (WORKTREE per SKILL.md's path
+resolution) and resolve the base as Phase 4.2 does.
 
 Then collect merge evidence, in order — stop as soon as (a) and (b) hold:
 
@@ -131,6 +136,14 @@ If `.mx/<name>/` is now empty, remove it:
 rmdir .mx/<name>/ 2>/dev/null
 ```
 
+Then, only when the worktree and the branch are both gone, record the
+feature as finished — this file is how status tells a finished feature
+from one that only has a spec:
+
+```bash
+printf 'branch: %s\n' "<branch-name>" > ~/.mx/<project>/<name>/finished
+```
+
 ## 8.8 — Summary
 
 ```
@@ -140,6 +153,7 @@ Finished <name>:
   ✓ Temp directory deleted (.mx/<name>/tmp/)
   ✓ Worktree removed
   ✓ Branch deleted
+  ✓ Marked finished (~/.mx/<project>/<name>/finished)
 ```
 
 If any step was skipped due to a safety refusal, mark it with `○` and note

@@ -90,7 +90,7 @@ Write `LOCAL_MX/plan.md`:
 ## Tasks
 
 - [ ] Task 1 — feat: <subject>
-- [ ] Task 2 — test: <subject>
+- [ ] Task 2 — refactor: <subject>
 - [ ] Task 3 — fix: <subject>
 ```
 

@@ -37,13 +37,20 @@ not run the command again during this skill run, even if it reported a failure.
 ```
 /mx-flow <topic|name>     ← full pipeline: idea to PR; a feature that already has a spec continues from it
 /mx-flow status [name]    ← where every feature stands, next command
-/mx-flow finish <name>    ← post-merge cleanup (read references/finish.md and follow it)
+/mx-flow finish <name>    ← post-merge cleanup (Phase 8)
 ```
 
-**Not this skill** when the change is one obvious edit with no design
-choice — a rename, a constant, a one-file fix. Say so and do it directly
-(/mx-commit for the commit, /mx-pr if it needs a PR). mx-flow's cost is the
-spec and the review loop; a change that needs neither should not pay for them.
+## Route
+
+Pick the route before Phase 0 and state it in one line; the user may overrule it.
+
+| Route | When | What changes |
+|---|---|---|
+| **Direct** | One obvious edit with no design choice — a rename, a constant, a one-file fix | Not this skill: say so and do it directly (/mx-commit for the commit, /mx-pr if it needs a PR) |
+| **Lite** | The approach is obvious, about 3 tasks or fewer, and nothing touches a public API, data migration, concurrency or auth/security | Phases 1 and 5b are shortened — `references/routes.md` |
+| **Full** | Everything else | The phases as written below |
+
+Lite keeps every Non-negotiable and GATE 1.
 
 ## Non-negotiables
 
@@ -121,9 +128,13 @@ the Non-negotiables above literally.
 All phases use two base directories and one worktree path. Resolve them once at the start.
 
 ```bash
-REPO_ROOT=$(git rev-parse --show-toplevel)
-PROJECT=$(basename "$REPO_ROOT")
+GIT_COMMON=$(git rev-parse --git-common-dir) || { echo "not a git repo"; exit 1; }
+MAIN_ROOT=$(cd "$(dirname "$GIT_COMMON")" && pwd)
+PROJECT=$(basename "$MAIN_ROOT")
 ```
+
+`<repo-root>` below is MAIN_ROOT — the main checkout, also from inside the feature's
+worktree. `not a git repo` → say so and stop (the status subcommand has its own rule).
 
 | Variable | Path | Contains |
 |----------|------|----------|
@@ -143,47 +154,40 @@ Each phase below is a skeleton — purpose, in/out, gate, guards; its procedure 
 1. Derive the feature name from the topic (kebab-case, ≤ 4 words).
    Example: `write-timeout-error-propagation`. A topic that is the name of
    an existing directory under `~/.mx/<project>/` is that feature.
-2. Resolve GLOBAL_MX and LOCAL_MX per the path resolution section above
-3. Create both directories if they do not exist
-4. **Keep `.mx/` out of git** — when git does not ignore it yet, add it to
+2. Resolve GLOBAL_MX and LOCAL_MX per the path resolution section above and create both
+3. **Keep `.mx/` out of git** — when git does not ignore it yet, add it to
    the clone's exclude file. That file is untracked, so no commit lands on
    the current branch, where it would stay unpushed and outside the
    feature's PR (Phase 4 branches from the remote base):
    ```bash
-   cd "$(git rev-parse --show-toplevel)"
+   cd <MAIN_ROOT>
    git check-ignore -q .mx/ || echo '.mx/' >> "$(git rev-parse --git-path info/exclude)"
    ```
-5. **Read relevant context** — based on the topic, collect the
-   information the brainstorm will need:
-   - Files, modules, or packages mentioned explicitly in the topic
-   - Related code that is likely in scope (e.g. if topic mentions a component, read adjacent files)
-   - Any design docs, behaviour specs, or CLAUDE.md files that apply
-   - Read broadly enough that the brainstorm's clarifying questions are grounded in actual code
-6. Announce clearly:
+4. **Read relevant context** — the files the topic names, the code next
+   to them, and any design docs or CLAUDE.md files that apply; enough that
+   the clarifying questions are grounded in actual code
+5. Announce clearly:
 
 ```
 mx-flow started
 Feature : <feature-name>
+Route   : <lite | full>
 Spec    : ~/.mx/<project>/<name>/spec.md (say which: written in Phase 1 / existing, confirmed at GATE 1)
 Plan    : .mx/<name>/plan.md
-Phase   : 1 — Brainstorm
+Phase   : 1 — Brainstorm (Lite: short spec)
 ```
 
 Do this before asking any questions.
 
 ## Phase 1 — Brainstorm
 
-**Existing spec** — when `GLOBAL_MX/spec.md` is already there (written by
-/mx-brainstorm or an earlier run), do not brainstorm again:
-
-- `LOCAL_MX/plan.md` also exists → the feature is past planning: show `/mx-flow status <name>`'s next action and stop.
-- The user did not pass that exact name, or status classifies the feature Done (archived) → say which feature matched and ask: continue it, or start a new one under another name. Never overwrite another feature's spec.
-- Otherwise display the spec in full and run GATE 1 on it. A file on disk is not an approval.
-- A requested change → edit `spec.md`, re-display, ask again. A change of approach → run /mx-brainstorm as below.
-- Approved → Phase 2. No `adr.md` and the spec weighs two or more approaches → apply mx-brainstorm Step 5 first.
+Read `references/routes.md` first when `GLOBAL_MX/spec.md` already exists
+(written by /mx-brainstorm or an earlier run) or the route is Lite — in
+both cases it replaces the brainstorm. A spec file on disk is never an
+approval: GATE 1 still runs on it.
 
 Otherwise run /mx-brainstorm with the following context:
-- The GLOBAL_MX directory has already been created in Phase 0
+- The feature name is `<name>` and GLOBAL_MX has already been created in Phase 0
 - The topic is already provided — begin asking clarifying questions immediately, do not ask if the user wants to start
 
 Follow mx-brainstorm's full procedure. It owns the spec and ADR output
@@ -191,7 +195,7 @@ Follow mx-brainstorm's full procedure. It owns the spec and ADR output
 yourself: propose the approaches that really differ (one is enough) with a recommendation, get an explicit approval, write
 spec.md to GLOBAL_MX — do not skip the gate.
 
-**GATE 1** (both paths): Present the spec. Do not proceed until the user
+**GATE 1** (every route and entry path): Present the spec. Do not proceed until the user
 approves in words that name approval — a question or a comment on the
 content is not approval.
 
@@ -211,21 +215,22 @@ Decompose the approved spec into a concrete, ordered task list, then audit that 
 - Never skip the plan checks — they are the last cheap place to catch a bad task split. A vague or oversized task found here costs one plan edit; found in Phase 5 it costs TDD rounds against the retry budget.
 
 **GATE 2**: after the plan checks, show the task list for visibility, then
-proceed immediately. Announce: `Task list auto-approved.` Allow the user to
-add, remove, reorder, or rewrite tasks if they intervene before auto-proceed.
+proceed immediately. Announce: `Task list auto-approved.` The user may
+still change the task list later: apply the change to plan.md and re-run
+the plan checks. Lite route: check the list against the leaving conditions in `references/routes.md`.
 
-Read ${CLAUDE_SKILL_DIR}/references/plan.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
+Read `references/plan.md` and follow it. If the file is missing, say so and stop — do not improvise the phase.
 
 ## Phase 4 — Worktree
 
 Create an isolated git worktree for the feature branch: branch prefix from the plan's dominant
 commit type, a verified base ref, dependencies installed, a detected test runner, green baseline.
 
-- **In**: `LOCAL_MX/plan.md`. **Out**: branch + worktree at `.worktree/<name>/`, the base ref, the runner command, the baseline count.
+- **In**: `LOCAL_MX/plan.md`. **Out**: branch + worktree at `.worktree/<name>/`, `Branch:` and `Base:` lines in plan.md, the runner command, the baseline count.
 - The base ref (4.2) and the runner detection (4.4) resolved here are **canonical** — Phases 5b, 6 and 7 and mx-pr reuse both instead of re-deriving them.
 - **If baseline fails:** report the failures and ask the user whether to proceed or investigate first. Do not proceed silently with a failing baseline.
 
-Read ${CLAUDE_SKILL_DIR}/references/worktree.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
+Read `references/worktree.md` and follow it. If the file is missing, say so and stop — do not improvise the phase.
 
 ## Phase 5a — TDD cycle (per task, strictly serial)
 
@@ -251,12 +256,13 @@ seven conditions:
 If any item is unchecked, do not advance to the next task. After each task completes, take
 the next `[ ]` task in plan order. Exit to 5b when all tasks are done or a milestone is reached.
 
-Read ${CLAUDE_SKILL_DIR}/references/tdd.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
+Read `references/tdd.md` and follow it. If the file is missing, say so and stop — do not improvise the phase.
 
 ## Phase 5b — Review (at milestone)
 
 Run /mx-team-review on the diff since the branch was created, using the base branch
 resolved in Phase 4.2, then /mx-review-triage with `--source review` (no auto-detect).
+Lite route: one single-pass review round, per `references/routes.md`.
 
 If either review skill is missing, say so once and satisfy Non-negotiable
 4 with a single self-review of the branch diff labelled `single-context,
@@ -265,8 +271,9 @@ Phase 5b, and do not treat the missing skill as permission to skip
 Phase 6.
 
 **GATE 3**: Show the triage summary, auto-approve all "fix" items, execute immediately
-(commits go through `/mx-commit --auto`). "Track" items are still written to TODOS.md
-and "Skip" items noted in the report — both without pausing. Announce:
+(commits go through `/mx-commit --auto`). "Track" items are written to TODOS.md in the
+worktree and committed by mx-review-triage, "Skip" items noted in the report — both
+without pausing. Announce:
 `Triage auto-approved — executing <N> fixes.`
 
 **Loop safety limit** — the convergent loop has a maximum of **3 iterations** (one
@@ -274,7 +281,7 @@ iteration = one full tdd → review → triage cycle). At 3 iterations without c
 clean, do not continue automatically: show the escalation block from `references/tdd.md`
 and wait for the user to choose.
 
-Read ${CLAUDE_SKILL_DIR}/references/tdd.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
+Read `references/tdd.md` and follow it. If the file is missing, say so and stop — do not improvise the phase.
 
 ## Phase 6 — Verify and commit
 
@@ -283,15 +290,13 @@ Final verification gate. No partial checks accepted.
 - **In**: the runner from Phase 4.4 and `LOCAL_MX/plan.md`. **Out**: the full suite green with the count stated, every task `[x]`.
 - A failing test or an open task sends you back to Phase 5a without asking; the reference names the two cases that stop for the user instead.
 
-Read ${CLAUDE_SKILL_DIR}/references/verify.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
+Read `references/verify.md` and follow it. If the file is missing, say so and stop — do not improvise the phase.
 
 ## Phase 7 — PR
 
-Run /mx-pr (if the mx-pr skill is not installed, tell the user the flow
+Run /mx-pr <name> from the feature worktree (if the mx-pr skill is not installed, tell the user the flow
 ends here and hand them the branch name and base branch — do not improvise
-a PR). It will:
-- Draft the PR description from the spec and git log
-- Publish or hand off
+a PR).
 
 **GATE 4** applies: auto-proceed — draft the PR and publish directly. Show the draft for
 visibility but do not wait for confirmation (mx-pr's "Orchestrated mode" section defers
@@ -301,9 +306,10 @@ to this gate). Only pause and ask the user if:
 - Platform credentials are missing or authentication fails
 - Any other situation where the agent cannot determine the correct action
 
-Announce: `PR auto-published.` mx-pr prints `PR created: <url>` — append
-that URL to `LOCAL_MX/plan.md` as a line `PR: <url>` (the status subcommand
-reads it to reach its PR stage).
+When mx-pr published, announce `PR auto-published.` and append its
+`PR created: <url>` to `LOCAL_MX/plan.md` as a line `PR: <url>`. When it
+handed off, append `PR: handed off` instead and say so. The status
+subcommand reads that line to reach its PR stage.
 
 Before announcing completion, report against mx-doctrine judgment-rubrics §2: restate
 each spec acceptance criterion with its evidence, list every path created, and give an
@@ -324,11 +330,11 @@ establish merge evidence without asking (PR/MR state, or a
 `git merge-tree` check that merging the branch changes nothing) → delete `plan.md`, preserve the spec and ADR under
 `~/.mx/<project>/<name>/`, delete `.mx/<name>/tmp/` → `git worktree remove` on WORKTREE (never
 `--force` automatically) → `git branch -d`, escalating to `-D` on the expected
-squash-merge refusal once that evidence holds → summary. Still ask before `-D` when the
+squash-merge refusal once that evidence holds → record `finished` → summary. Still ask before `-D` when the
 branch carries content the base does not have or has unpushed commits, and never force
 past a dirty worktree.
 
-Read ${CLAUDE_SKILL_DIR}/references/finish.md and follow it in full. If the file is missing, say so and follow this summary literally.
+Read `references/finish.md` and follow it in full. If the file is missing, say so and follow this summary literally.
 
 ## Status — `/mx-flow status [name]`
 
@@ -338,4 +344,4 @@ every feature under `~/.mx/<project>/` and `<repo-root>/.mx/`; `<name>` → that
 output is a status block; **this subcommand modifies no file — read-only**. It reports
 and stops: it never runs a phase on the user's behalf.
 
-Read ${CLAUDE_SKILL_DIR}/references/status.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
+Read `references/status.md` and follow it. If the file is missing, say so and stop — do not improvise the phase.

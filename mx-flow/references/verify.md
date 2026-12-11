@@ -25,8 +25,7 @@ change the spec.
 
 Remind the user to add an entry to `~/.mx/<project>/ai-learning.md` before
 closing this session. The entry format is in
-`${CLAUDE_SKILL_DIR}/references/ai-learning.md` (located in the same
-directory as this SKILL.md); if that file is missing, just remind — do not
+`references/ai-learning.md` (next to SKILL.md); if that file is missing, just remind — do not
 improvise a format.
 
 ## 6.4 — Gate result

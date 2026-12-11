@@ -16,8 +16,9 @@ Apply branch naming convention:
 | Maintenance, deps, tooling | `chore/<name>` |
 
 If the name has no prefix, derive it from the dominant commit type in
-plan.md (feat → `feat/`, fix → `bugfix/`, chore → `chore/`) and state the
-choice. Ask only if the plan mixes types with no clear majority.
+plan.md (feat → `feat/`, fix → `bugfix/`, doc → `fix/`, chore / refactor /
+test → `chore/`) and state the choice. The last segment of the branch name
+stays `<name>` — mx-team-review finds the feature's report directory by it. Ask only if the plan mixes types with no clear majority.
 If the name already has a correct prefix, proceed.
 
 ## 4.2 — Create the worktree
@@ -57,11 +58,17 @@ git check-ignore -q .worktree/ || echo '.worktree/' >> "$(git rev-parse --git-pa
 git worktree add --no-track .worktree/<name> -b <branch-name> <base-branch>
 ```
 
-Verify it was created:
+If the branch already exists, the command fails: stop and ask whether to
+reuse it (`git worktree add .worktree/<name> <branch-name>`) or pick
+another branch name that still ends in `/<name>`. Verify the worktree was created:
 
 ```bash
 git worktree list
 ```
+
+Record both values for later sessions — insert two lines under the
+`> Design spec:` line of `LOCAL_MX/plan.md`: `Branch: <branch-name>` and
+`Base: <base-branch>`. Status and finish read them.
 
 ## 4.3 — Run project setup
 
