@@ -7,11 +7,15 @@
 
 ## Priority
 
+P-levels in this file and the language specs order rule areas for the reviewer. They are not a finding's severity — mx-review-triage assigns that, per `mx-review-triage/references/SEVERITY.md`.
+
 | Priority | Category | Rationale |
 |----------|----------|-----------|
 | P0 | SRP / Separation of Concerns | Constructor only does DI, business logic must not leak into infrastructure |
 | P0 | Exception / Error Handling | Swallowed errors are the hardest anti-pattern to debug, must preserve stack trace |
 | P0 | Race Condition | Concurrency bugs are nearly impossible to reproduce in test environments |
+| P0 | Logic Correctness | Code that does not do what the change states is a bug no other rule catches |
+| P0 | Security | Trust-boundary mistakes are exploitable and silent in tests |
 | P1 | Component Test | Mock external dependencies, test complete cross-layer scenarios |
 | P1 | Observability / Logging | No logs in production = blind debugging |
 | P1 | Simplicity / Over-engineering | Speculative abstractions and unused flexibility become permanent technical debt |
@@ -93,6 +97,30 @@ Logging and then continuing as if nothing happened is not "handled" — that hid
 
 ---
 
+## P0 — Logic Correctness
+
+Flag code that does not do what the change states:
+
+- A wrong or inverted condition, operator or boundary (off-by-one).
+- A state, input or enum value the code can receive but does not handle.
+- An error path that returns the wrong result, continues after the failure, or leaves partial state.
+
+`error` when realistic input reaches the wrong result; `warning` otherwise.
+
+---
+
+## P0 — Security
+
+- Input from outside the trust boundary used without validation.
+- A missing or bypassable authentication or authorization check.
+- Secrets in code, logs, error messages or committed config.
+- Injection: untrusted data concatenated into SQL, shell commands, file paths or templates.
+- Untrusted data deserialized into arbitrary types.
+
+`error` when exploitable; `warning` for a missing defence with no known path to it.
+
+---
+
 ## P1 — Component Test
 
 ### When to Require
@@ -155,7 +183,7 @@ Time is an external dependency — treat it like one. A test that reads the real
 - Wall-clock values are never a test subject: do not assert on elapsed time (`elapsed < 50ms`), and do not compare or order timestamps taken from the real clock (Go `t.After` / `t.Before` / `time.Since`, C# `DateTime.Now` comparisons). Assert against fixed instants the fake clock supplies.
 - The only wall-clock backstop against a hung test is the timeout on the test command line (`go test -timeout 10m ./...`, `dotnet test --blame-hang-timeout 10m`), set where the suite is invoked (Makefile, CI) — never inside test code or test-project configuration, and never a per-test timer such as `time.After` or `Task.Delay`.
 
-Flag violations as `error` (rule area P1) — a test that touches the real clock is a latent CI failure and can mask a real race; triage maps `error` to P1, or P0 when it hides a race.
+Flag violations as `error` (rule area P1) — a test that touches the real clock is a latent CI failure and can mask a real race.
 
 ### Deterministic Environment (no CPU, scheduler or machine dependence)
 
