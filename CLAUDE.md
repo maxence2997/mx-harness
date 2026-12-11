@@ -48,7 +48,7 @@ When **adding** a new skill, also append it to `install.sh`'s `SKILLS=(...)` arr
 
 ## `install.sh` behavior — don't break the lock
 
-The canonical installation and update contract is [README.md — Updates and migration](README.md#updates-and-migration), updated 2026-09-11. Read it before changing the installer. It covers the shared copy, agent links, custom reference reconciliation, checkout protection, legacy path migration, and prune failures.
+The canonical installation and update contract is [README.md — Updates and migration](README.md#updates-and-migration), updated 2026-11-21. Read it before changing the installer. It covers the shared copy, agent links, custom reference reconciliation, checkout protection, legacy path migration, and prune failures.
 
 Keep user-tunable templates and prompts under `references/`; the contract treats `SKILL.md` and `README.md` as repository-owned files. Source selection and supported destinations are documented in [Installation and updates](README.md#installation-and-updates).
 

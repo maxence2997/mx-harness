@@ -1,7 +1,7 @@
 # mx-doctrine
 
 Shared execution doctrine for the mx-* skill suite. The other skills
-(mx-flow, mx-team-review, mx-pr, …) reference these files at the moments
+(mx-flow and mx-team-review today) reference these files at the moments
 they matter: before dispatching a sub-agent, after repeated failures,
 before declaring work done, before editing the harness itself.
 

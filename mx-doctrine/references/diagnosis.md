@@ -49,8 +49,10 @@ estimated.
   tables inside mx-flow had already drifted — see Focus 3.)
 - **Fix (applied 2026-07-07)**: single canonical file
   `mx-pr/references/content-check.md` (mx-pr owns it because mx-pr must work
-  standalone). Both SKILL.md files now hold a ≤10-line summary plus a
-  pointer, read only when the step actually runs.
+  standalone). Both SKILL.md files then held a ≤10-line summary plus a
+  pointer, read only when the step actually ran.
+- **Superseded 2026-09-23**: the content check and that file were removed
+  (see "Additional findings"); the path above no longer exists.
 
 ### Leak 3: branch-only procedure loaded on every invocation
 

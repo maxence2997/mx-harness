@@ -5,8 +5,8 @@
 > can't fill in ACCEPTANCE, you don't understand the task yet** — stop and
 > clarify it for yourself first.
 >
-> Tier suggestions follow `model-dispatch.md` §4. The Agent tool has no
-> effort parameter — tier choice IS the effort knob. In a harness without a
+> Tier suggestions follow `model-dispatch.md` §4; these templates set the
+> tier and leave `effort` alone (why: `model-dispatch.md` §1). In a harness without a
 > subagent tool (`model-dispatch.md` §0), these templates still earn their
 > keep as self-checklists: fill one in, then execute it yourself.
 
