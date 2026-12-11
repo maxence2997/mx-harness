@@ -50,7 +50,7 @@ Agent: [writes 200 lines of code]
 ```
 User:  /mx-flow "Add caching to the search endpoint"
 Agent: → Asks: Redis or in-memory? TTL strategy? Cache invalidation scope?
-       → Writes design spec + ADR to ~/.mx/project/search-cache/
+       → Writes design spec (+ ADR when a real choice was made) to ~/.mx/project/search-cache/
        → Waits for approval before touching any code
 
        → Task 1: Cache interface (testable abstraction)

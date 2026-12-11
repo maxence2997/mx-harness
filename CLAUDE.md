@@ -27,7 +27,7 @@ author: Maxence Yang
 github: https://github.com/maxence2997/mx-harness
 source: https://github.com/maxence2997/mx-harness/tree/main/<slug>
 user-invocable: true
-allowed-tools:
+allowed-tools:                                  # these four at least; Edit, Write, Agent, Task where the skill needs them
   - Bash
   - Read
   - Glob
@@ -68,9 +68,12 @@ Skills coordinate via two parallel directory trees. If you're editing a skill th
 Resolve them with:
 
 ```bash
-REPO_ROOT=$(git rev-parse --show-toplevel)
-PROJECT=$(basename "$REPO_ROOT")
+GIT_COMMON=$(git rev-parse --git-common-dir) || { echo "not a git repo"; exit 1; }
+MAIN_ROOT=$(cd "$(dirname "$GIT_COMMON")" && pwd)
+PROJECT=$(basename "$MAIN_ROOT")
 ```
+
+`<repo-root>` is MAIN_ROOT, the main checkout — `git rev-parse --show-toplevel` would return the worktree when a skill runs inside one. A feature's git worktree lives at `<repo-root>/.worktree/<name>/`.
 
 ## Commit style
 

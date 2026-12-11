@@ -106,3 +106,19 @@
   ✅ Measure a PR against the remote base; follow the repository's own
   documented conventions. ❌ Trust a same-named local branch, or a skill
   default the repository contradicts.
+- (2026-09-23, from a GitLab MR run, recorded 2026-12-11) mx-pr
+  pushed the branch seconds before `glab mr create`, so GitLab started a
+  branch pipeline and then an MR pipeline for the same commit; both ran on
+  one runner and failed from contention. mx-pr now waits for the MR
+  pipeline to be created and cancels the still-active push pipelines for that commit.
+  ✅ After creating the MR, cancel the duplicate push pipeline for the same
+  SHA. ❌ Assume a repo's "skip branch pipelines when an MR is open" rule
+  covers a push made before the MR exists.
+- (2026-12-11) Suite audit before the v1 minor release. Environment:
+  the Agent tool gained an `effort` parameter and a fourth model name
+  (`model-dispatch.md` §1). Paths: `basename` of `git rev-parse
+  --show-toplevel` names the worktree, not the project, when a skill runs
+  inside a linked worktree — skills now resolve the main checkout through
+  `--git-common-dir`. Feature worktrees moved to `.worktree/<name>/`.
+  ✅ Resolve project paths from the main checkout. ❌ Assume the current
+  toplevel is the repository the feature belongs to.

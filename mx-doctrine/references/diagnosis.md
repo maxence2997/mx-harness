@@ -217,7 +217,7 @@ for f in */SKILL.md; do desc=$(awk '/^description: >/{flag=1;next}/^[a-z-]+:/{fl
 wc -l */SKILL.md | sort -rn | head
 
 # 3. Dead pointers (any hit = fix now)
-grep -rn "mx-verify\|mx-tdd\|/team-review " */SKILL.md */README.md README.md
+grep -rn "mx-verify\|mx-tdd\|mx-status\|/team-review " */SKILL.md */README.md README.md
 
 # 4. The suite no longer rewrites branch history. Any hit means it came
 #    back:

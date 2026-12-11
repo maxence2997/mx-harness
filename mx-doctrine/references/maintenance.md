@@ -106,7 +106,7 @@ Triggers: any `description:` > 50 words; any SKILL.md > ~450 lines
 content may justifiably keep a file larger; mx-flow/SKILL.md is a thin
 router (target ≤ ~320 lines; guards, gates and the phase skeleton) with
 per-phase references read on entry; investigate if it grows past ~350
-lines or a reference file passes ~300 (measured 2026-12-11: router 341
+lines or a reference file passes ~300 (measured 2026-12-11: router 347
 lines, largest reference 187)); any file
 in this directory > ~300 lines; the same concept stated in 2+ places.
 
