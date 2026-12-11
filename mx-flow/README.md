@@ -73,14 +73,15 @@ task inline. You can say "delegated" and switch modes between tasks at any time.
 
 ## File locations
 
-mx-flow stores files in two places:
+mx-flow stores files in three places:
 
 | Location | Contains | Lifecycle |
 |----------|----------|-----------|
 | `~/.mx/<project>/<name>/` | spec.md, adr.md | Permanent — survives cleanup |
-| `.mx/<name>/` (project root) | plan.md, worktree/, tmp/ | Ephemeral — cleaned by `/mx-flow finish` |
+| `.mx/<name>/` (project root) | plan.md, tmp/ | Ephemeral — cleaned by `/mx-flow finish` |
+| `.worktree/<name>/` (project root) | the feature's git worktree | Ephemeral — removed by `/mx-flow finish` |
 
-If git does not ignore `.mx/` yet, the first run adds it to git's local exclude file (`git rev-parse --git-path info/exclude`, usually `.git/info/exclude`) — local only, no commit.
+If git does not ignore `.mx/` or `.worktree/` yet, the flow adds them to git's local exclude file (`git rev-parse --git-path info/exclude`, usually `.git/info/exclude`) — local only, no commit.
 
 ## Convergent loop safety limit
 
@@ -120,10 +121,10 @@ them.
 
 | Stage | Condition | Next action |
 |-------|-----------|-------------|
-| 0 — Nothing | No `spec.md`, no `plan.md`, no `worktree/` | `/mx-brainstorm <topic>` or `/mx-flow <topic>` |
+| 0 — Nothing | No `spec.md`, no `plan.md`, no worktree | `/mx-brainstorm <topic>` or `/mx-flow <topic>` |
 | 1 — Spec | `spec.md` exists, no `plan.md` | `/mx-flow <topic>` (re-runs brainstorm), or plan manually |
-| 2 — Plan | `plan.md` exists, no `worktree/` | Resume the mx-flow session, or create the worktree yourself |
-| 3 — TDD | `worktree/` exists, tasks pending | Continue the TDD loop — names the next `[ ]` task |
+| 2 — Plan | `plan.md` exists, no worktree | Resume the mx-flow session, or create the worktree yourself |
+| 3 — TDD | worktree exists, tasks pending | Continue the TDD loop — names the next `[ ]` task |
 | 4 — Review | All tasks `[x]`, no review report | `/mx-team-review` |
 | 5 — Triage | Review report exists, no PR | `/mx-review-triage --source review` then `/mx-pr` |
 | 6 — PR | PR URL found in `plan.md` | `/mx-flow finish <name>` (after merge) |
@@ -152,7 +153,7 @@ It modifies nothing: read-only.
 
 **Plan** — Decomposes the spec into ordered tasks: cache interface, Redis adapter, handler wiring, integration test. Then audits that list against the repo: pins each task to real files and symbols, fixes ordering, splits oversized tasks, rewrites vague ones. Plan saved to `.mx/search-cache/plan.md`.
 
-**Worktree** — Creates an isolated branch off the remote base branch (so unpushed local commits stay out of the PR) and a worktree at `.mx/search-cache/worktree/`, runs baseline tests to confirm a clean starting point.
+**Worktree** — Creates an isolated branch off the remote base branch (so unpushed local commits stay out of the PR) and a worktree at `.worktree/search-cache/`, runs baseline tests to confirm a clean starting point.
 
 **TDD loop** — For each task: writes a failing test, implements the minimum to pass, refactors, and commits with a structured message.
 

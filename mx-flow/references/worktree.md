@@ -46,12 +46,15 @@ to base from. This value is **canonical**: Phases 5b, 6 and 7 and mx-pr use
 it rather than re-deriving one (strip the `origin/` prefix only where a
 platform CLI needs a branch *name*).
 
-Then create the worktree under LOCAL_MX. `--no-track` stops the new branch
-from tracking the base branch, so a plain `git push` before mx-pr's
-`git push -u` cannot land on the base:
+Then create the worktree at WORKTREE (`<repo-root>/.worktree/<name>/`),
+from the main repo directory. Keep `.worktree/` out of git the same way
+Phase 0 does for `.mx/`. `--no-track` stops the new branch from tracking
+the base branch, so a plain `git push` before mx-pr's `git push -u` cannot
+land on the base:
 
 ```bash
-git worktree add --no-track .mx/<name>/worktree -b <branch-name> <base-branch>
+git check-ignore -q .worktree/ || echo '.worktree/' >> "$(git rev-parse --git-path info/exclude)"
+git worktree add --no-track .worktree/<name> -b <branch-name> <base-branch>
 ```
 
 Verify it was created:
@@ -62,7 +65,7 @@ git worktree list
 
 ## 4.3 — Run project setup
 
-From inside the worktree (`.mx/<name>/worktree`), install dependencies
+From inside the worktree (`.worktree/<name>`), install dependencies
 using whatever the repo's lockfile / manifest indicates (go.mod,
 package.json + its lockfile, requirements.txt / pyproject.toml,
 Cargo.toml, …). If nothing is detected, skip — Phase 4.4's baseline run
@@ -85,14 +88,12 @@ runner-detection rule — Phases 5 and 6 reuse it):
    satisfied by a reviewable manual check documented in the commit — never
    by skipping it.
 
-**If baseline fails:**
-Report the failures and ask the user whether to proceed or investigate
-first. Do not proceed silently with a failing baseline.
+**If baseline fails:** SKILL.md's Phase 4 guard applies — report and ask.
 
 ## 4.5 — Report
 
 ```
-Worktree ready at .mx/<name>/worktree/
+Worktree ready at .worktree/<name>/
 Branch  : <branch-name>
 Baseline: <N> tests passing
 ```

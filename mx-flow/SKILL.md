@@ -118,7 +118,7 @@ the Non-negotiables above literally.
 
 ## Path resolution
 
-All phases use two base directories. Resolve them once at the start.
+All phases use two base directories and one worktree path. Resolve them once at the start.
 
 ```bash
 REPO_ROOT=$(git rev-parse --show-toplevel)
@@ -128,10 +128,12 @@ PROJECT=$(basename "$REPO_ROOT")
 | Variable | Path | Contains |
 |----------|------|----------|
 | `GLOBAL_MX` | `~/.mx/<project>/<name>/` | spec.md, adr.md (permanent) |
-| `LOCAL_MX` | `<repo-root>/.mx/<name>/` | plan.md, worktree/, tmp/ (ephemeral) |
+| `LOCAL_MX` | `<repo-root>/.mx/<name>/` | plan.md, tmp/ (ephemeral) |
+| `WORKTREE` | `<repo-root>/.worktree/<name>/` | the feature's git worktree (ephemeral) |
 
 - `~/.mx/<project>/ai-learning.md` is also in GLOBAL (project-level, not per-feature)
-- Create directories as needed: `mkdir -p` for both GLOBAL_MX and LOCAL_MX
+- Create directories as needed: `mkdir -p` for both GLOBAL_MX and LOCAL_MX (Phase 4 creates WORKTREE)
+- A feature whose worktree already exists at `.mx/<name>/worktree/` keeps it there — use that directory as WORKTREE
 - On Windows: `GLOBAL_MX` = `%USERPROFILE%\.mx\<project>\<name>\`
 
 Each phase below is a skeleton — purpose, in/out, gate, guards; its procedure lives in `references/` and is read on entering the phase.
@@ -166,7 +168,7 @@ Plan    : .mx/<name>/plan.md
 Phase   : 1 — Brainstorm
 ```
 
-Do this before asking any questions or writing any files.
+Do this before asking any questions.
 
 ## Phase 1 — Brainstorm
 
@@ -208,7 +210,7 @@ Read ${CLAUDE_SKILL_DIR}/references/plan.md and follow it. If the file is missin
 Create an isolated git worktree for the feature branch: branch prefix from the plan's dominant
 commit type, a verified base ref, dependencies installed, a detected test runner, green baseline.
 
-- **In**: `LOCAL_MX/plan.md`. **Out**: branch + worktree at `.mx/<name>/worktree/`, the base ref, the runner command, the baseline count.
+- **In**: `LOCAL_MX/plan.md`. **Out**: branch + worktree at `.worktree/<name>/`, the base ref, the runner command, the baseline count.
 - The base ref (4.2) and the runner detection (4.4) resolved here are **canonical** — Phases 5b, 6 and 7 and mx-pr reuse both instead of re-deriving them.
 - **If baseline fails:** report the failures and ask the user whether to proceed or investigate first. Do not proceed silently with a failing baseline.
 
@@ -267,9 +269,8 @@ Read ${CLAUDE_SKILL_DIR}/references/tdd.md and follow it. If the file is missing
 
 Final verification gate. No partial checks accepted.
 
-- Run the complete test suite with the runner from Phase 4.4. **No partial runs.** If all pass, state the count explicitly: `N tests passing, 0 failures`.
-- Read `LOCAL_MX/plan.md`; every task line must be `[x]`. If all are, report: `All N tasks complete.`
-- **If any test fails or a task is still `[ ]`:** report it, then return to Phase 5a and fix it — this is option [A] of the abort path and it is the default; you do not need permission to take it. Re-enter Phase 6 when green. Present the [A]/[B]/[C] menu and wait only when Non-negotiable 5's retry budget is exhausted on the same failure, or when the fix would change the spec.
+- **In**: the runner from Phase 4.4 and `LOCAL_MX/plan.md`. **Out**: the full suite green with the count stated, every task `[x]`.
+- A failing test or an open task sends you back to Phase 5a without asking; the reference names the two cases that stop for the user instead.
 
 Read ${CLAUDE_SKILL_DIR}/references/verify.md and follow it. If the file is missing, say so and stop — do not improvise the phase.
 
@@ -310,7 +311,7 @@ After merge: /mx-flow finish <name>
 Triggered by `/mx-flow finish <name>`, independently from the main pipeline. Summary:
 establish merge evidence without asking (PR/MR state, or a
 `git merge-tree` check that merging the branch changes nothing) → delete `plan.md`, preserve the spec and ADR under
-`~/.mx/<project>/<name>/`, delete `.mx/<name>/tmp/` → `git worktree remove` (never
+`~/.mx/<project>/<name>/`, delete `.mx/<name>/tmp/` → `git worktree remove` on WORKTREE (never
 `--force` automatically) → `git branch -d`, escalating to `-D` on the expected
 squash-merge refusal once that evidence holds → summary. Still ask before `-D` when the
 branch carries content the base does not have or has unpushed commits, and never force

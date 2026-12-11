@@ -8,13 +8,14 @@
 
 The status subcommand works one level above the phases, because it lists
 every feature: SKILL.md's `GLOBAL_MX` and `LOCAL_MX` are the `<name>/`
-subdirectories of the two directories below. Resolve `REPO_ROOT` and
+subdirectories of the first two directories below; the third holds each feature's worktree. Resolve `REPO_ROOT` and
 `PROJECT` exactly as SKILL.md's path resolution section does.
 
 | Variable | Path | Contains |
 |----------|------|----------|
 | `MX_PROJECT_DIR` | `~/.mx/<project>/` | `<name>/spec.md`, `<name>/adr.md`, `ai-learning.md` |
-| `MX_LOCAL_DIR` | `<repo-root>/.mx/` | `<name>/plan.md`, `<name>/worktree/`, `<name>/tmp/` |
+| `MX_LOCAL_DIR` | `<repo-root>/.mx/` | `<name>/plan.md`, `<name>/tmp/` |
+| `MX_WORKTREE_DIR` | `<repo-root>/.worktree/` | `<name>/` — each feature's git worktree |
 
 On Windows: `MX_PROJECT_DIR` = `%USERPROFILE%\.mx\<project>\`
 
@@ -39,7 +40,7 @@ For each feature, collect:
 | `spec.md` | `~/.mx/<project>/<name>/spec.md` (GLOBAL) | Brainstorm complete |
 | `adr.md` | `~/.mx/<project>/<name>/adr.md` (GLOBAL) | Architecture decision recorded |
 | `plan.md` | `.mx/<name>/plan.md` (LOCAL) | Plan written |
-| `worktree/` directory | `.mx/<name>/worktree/` (LOCAL) | Worktree created |
+| worktree directory | `.worktree/<name>/` — or `.mx/<name>/worktree/` for a feature started there | Worktree created |
 | Task lines `[x]` / `[ ]` in `plan.md` | `.mx/<name>/plan.md` (LOCAL) | TDD progress |
 | `tmp/review-*.md` | `.mx/<name>/tmp/review-*.md` (LOCAL) | Review report exists |
 | PR URL in `plan.md` | `.mx/<name>/plan.md` (LOCAL) | PR created |
@@ -56,11 +57,11 @@ is the fallthrough:
 | **6 — PR** | PR URL found in `plan.md` | `PR created` |
 | **5 — Triage** | `tmp/review-*.md` exists, no PR URL in `plan.md` | `awaiting triage / verify` |
 | **4 — Review** | `plan.md` exists and all its tasks are `[x]`, no `tmp/review-*.md` | `awaiting review` |
-| **3 — TDD** | `worktree/` exists AND at least one `[ ]` task | `in progress` |
-| **2 — Plan** | `plan.md` exists, no `worktree/` dir | `awaiting worktree` |
-| **Done (archived)** | `spec.md` exists, no `plan.md`, no `worktree/`, feature branch merged | `done (archived)` |
+| **3 — TDD** | worktree exists AND at least one `[ ]` task | `in progress` |
+| **2 — Plan** | `plan.md` exists, no worktree | `awaiting worktree` |
+| **Done (archived)** | `spec.md` exists, no `plan.md`, no worktree, feature branch merged | `done (archived)` |
 | **1 — Spec** | `spec.md` exists, no `plan.md` | `awaiting plan` |
-| **0 — Nothing** | No `spec.md` AND no `plan.md` AND no `worktree/` | `not started` |
+| **0 — Nothing** | No `spec.md` AND no `plan.md` AND no worktree | `not started` |
 
 If `plan.md` exists but contains no `[ ]` or `[x]` task lines, classify the feature as
 Stage 2 and flag it as a broken state:
@@ -75,18 +76,18 @@ An "active" feature is any feature at Stage 1–5 (not yet at PR stage).
 
 Before showing normal status, check for these anomalies:
 
-**Broken worktree** — `plan.md` references a worktree path but `.mx/<name>/worktree/` does not exist on disk:
+**Broken worktree** — `plan.md` references a worktree path but the feature's worktree directory (either path in the Step 1 table) does not exist on disk:
 ```
-[!] Worktree missing: .mx/<name>/worktree/
+[!] Worktree missing: .worktree/<name>/
     The plan references a worktree but it no longer exists on disk.
     Recovery:
       Option A — Recreate: from the main repo directory run
-                 `git worktree add --no-track .mx/<name>/worktree -b <branch> <base>` (mx-flow Phase 4.2),
+                 `git worktree add --no-track .worktree/<name> -b <branch> <base>` (mx-flow Phase 4.2),
                  then resume the TDD loop in that worktree
       Option B — Proceed without worktree: work directly in the main repo
 ```
 
-**Tasks done but no worktree** — `plan.md` has all `[x]` tasks but `worktree/` never existed:
+**Tasks done but no worktree** — `plan.md` has all `[x]` tasks but the worktree never existed:
 ```
 [!] State inconsistency: all tasks marked done but worktree was never created.
     Likely cause: tasks were completed in the main repo, not a worktree.
@@ -135,7 +136,7 @@ Stage    : <N> — <label>
 Progress : <done>/<total> tasks  (or "no plan" if Stage 0–1)
 Spec     : ~/.mx/<project>/<name>/spec.md [exists | missing]
 Plan     : .mx/<name>/plan.md [exists | missing]
-Worktree : .mx/<name>/worktree/ [exists | missing | none]
+Worktree : .worktree/<name>/ [exists | missing | none]
 Review   : <report filename, or "none">
 
 Next     : <command>

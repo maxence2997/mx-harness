@@ -38,11 +38,13 @@ Verification passed.
   Tests: N passing, 0 failures
   Plan:  N/N tasks complete
 
-Ready to commit and push.
+Ready for the PR phase.
 ```
 
-If verification passes, run /mx-commit --auto for any remaining staged
-changes.
+Every task and triage fix was committed in Phase 5, so the worktree should
+be clean here. If `git status --porcelain` shows changes, a commit step was
+missed — run /mx-commit --auto before Phase 7, because mx-pr describes
+committed files only.
 
 Phase 6 ends here. Proceed to Phase 7.
 
@@ -64,7 +66,7 @@ Recovery options:
   [C] Abort branch — this branch is not recoverable
         Will preserve: ~/.mx/<project>/<name>/spec.md and adr.md (design spec)
         Will discard:  .mx/<name>/plan.md
-        Reminder:      git worktree remove .mx/<name>/worktree
+        Reminder:      git worktree remove .worktree/<name>
 ```
 
 Wait for the user to choose. Outside the two cases 6.2 names, do not
