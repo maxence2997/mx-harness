@@ -54,7 +54,7 @@ matter — you rarely need to invoke this skill explicitly.
 
 On `/mx-doctrine <topic>`: pick the file(s) whose row above matches the
 topic, read them, and answer or apply. On bare `/mx-doctrine`: print the
-table above plus a 3-line summary of each file.
+table above and stop — do not read the reference files for it.
 
 ## How mx-* skills reference these files
 

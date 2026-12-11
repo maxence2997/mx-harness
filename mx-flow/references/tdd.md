@@ -32,13 +32,13 @@ mid-task.
    a claim, not evidence (model-dispatch §5).
 4. Verified green → mark the task `[x]` in plan.md, run
    /mx-commit --auto, walk SKILL.md's exit-condition checklist.
-   Failed → a burned round at the executor's tier. Apply the
-   model-dispatch §6 ladder with the parent as the tier above
-   strongest: mid fails twice → strongest executor with the full
-   failure trail; strongest executor fails twice → the parent takes
-   the task inline (this satisfies Non-negotiable 5's escalation).
-   The §6 absolute cap always wins over further escalation: 4 failed
-   rounds on one task across all tiers → stop and ask the user.
+   Failed → a burned round at the executor's tier (counting rule:
+   model-dispatch §6). Two failed rounds at a tier → the next tier up
+   with the full failure trail: a mid executor hands over to a strongest
+   executor, a strongest executor to the parent inline. 4 failed rounds
+   on the task in total → stop and ask the user, wherever the ladder is
+   — so a task that started at mid ends there after the strongest
+   executor's two rounds.
 
 Phase 2's plan checks validated the ordering, so plan order already
 satisfies every dependency — take the tasks as written, in order.
@@ -61,6 +61,15 @@ actual behavior. Each test must respond to what you learned from the
 previous cycle.
 
 ### For each `[ ]` task in the plan:
+
+**No-behaviour task** (`refactor`, `doc`, `chore`, test-only — the plan's
+What names no new or changed behaviour): skip Red and Green. Run the full
+suite first, make the change, run it again; both green. A test-only task
+adds tests for behaviour that already exists, so its new tests pass at
+once — check each would fail if the behaviour were broken. If an existing
+test has to change, or the suite goes red because of the intended change,
+the task changes behaviour: stop, retype it `feat` or `fix` in plan.md and
+take Red first. The rest of this section applies as written.
 
 **Read the task** — Read `LOCAL_MX/plan.md` and identify the next `[ ]`
 task. Read its full specification (What, Test, Files). Read the relevant

@@ -63,7 +63,9 @@ every sub-agent this skill dispatches.
    Phase 4 first.
 2. **Iron Law — no production code without a failing test first.** Code
    written before its test exists must be deleted and reimplemented after
-   the test is in place. No exceptions.
+   the test is in place. No exceptions for a task that adds or changes
+   behaviour; a task that changes none (`refactor`, `doc`, `chore`,
+   test-only) proves that instead: full suite green before and after.
 3. **Never weaken a gate to get green** — no `--no-verify`, no lint
    suppressions to silence a finding, no deleting/skipping a failing test,
    no rewriting a RED test to match broken behavior, no relaxed assertions,
@@ -73,13 +75,13 @@ every sub-agent this skill dispatches.
    and mx-review-triage have run on the current branch diff at least once
    in this session. If unsure, check for a review report in
    `.mx/<name>/tmp/`.
-5. **Retry budget** — the same task failing verification twice (regardless
-   of approach) → stop retrying. In a harness with sub-agents, escalate to
-   the strongest tier with the full failure trail (what was tried, exact
-   diffs, exact errors); otherwise present that trail to the user with
-   concrete options. Never a third identical attempt. (Small-tier
-   workers get only ONE attempt before escalating — counting rule:
-   mx-doctrine model-dispatch §6.)
+5. **Retry budget** — the same task failing verification twice at one tier
+   (regardless of approach) → stop retrying there and hand it one tier up
+   with the full failure trail (what was tried, exact diffs, exact errors):
+   mid executor → strongest executor → the parent inline. No tier above →
+   present that trail to the user with concrete options. Never a third
+   identical attempt; 4 failed rounds on one task in total → stop and ask.
+   (Small tier: ONE attempt — counting rule: mx-doctrine model-dispatch §6.)
 
 ## Gates
 
@@ -97,10 +99,10 @@ opportunities, not "y/n continue" prompts.
 The convergent-loop safety limit (3 iterations, Phase 5) always applies —
 its escalation requires human input regardless.
 
-**Orchestrated sub-skills:** the sub-skills this flow invokes contain
-their own interactive pauses. This gate table overrides those pauses at
-GATE 2/3/4. From their side: mx-team-review, mx-review-triage, and mx-pr
-each carry an "Orchestrated mode" section stating the same; mx-commit is
+**Orchestrated sub-skills:** mx-review-triage and mx-pr contain their own
+approval pauses; this gate table overrides them at GATE 3/4, except that
+triage still asks before a fix that leaves the reviewed diff or its cost class.
+Each of them and mx-team-review carries an "Orchestrated mode" section; mx-commit is
 orchestrated by passing `--auto` (no section needed); mx-brainstorm's only
 pause is GATE 1, which stays human. (Invocation spelling per harness:
 mx-doctrine model-dispatch §0.)
@@ -240,8 +242,8 @@ flight, ever**; no parallel dispatch (why: mx-doctrine model-dispatch §2). The
 user may switch modes between tasks; their instruction always wins. All rules in this
 phase bind whoever types — parent or executor; Non-negotiables 1–3 govern every cycle.
 
-**Exit condition checklist** — Before marking the task done, verify all
-seven conditions:
+**Exit condition checklist** — Before marking the task done, verify all seven conditions
+(a no-behaviour task replaces the first two with "suite green before the change"):
 
 ```
 □ RED observed: test failure was seen with actual output (not assumed)

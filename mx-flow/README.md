@@ -74,8 +74,8 @@ data migration or a public API — while the parent verifies, tracks the plan, a
 is the choice when there is a tier gap: the main-loop model sits above the strongest tier
 its Agent tool can dispatch; no Agent tool means inline with no choice to state. The parent
 re-runs the test suite and reads the diff before accepting an executor's work; an executor
-that fails twice is escalated up the doctrine ladder, ending with the parent taking the
-task inline. You can say "delegated" and switch modes between tasks at any time.
+that fails twice is escalated one tier up the doctrine ladder; four failed rounds on one task
+and mx-flow stops and asks you. You can say "delegated" and switch modes between tasks at any time.
 
 ## File locations
 
@@ -161,7 +161,7 @@ It modifies nothing: read-only.
 
 **Worktree** — Creates an isolated branch off the remote base branch (so unpushed local commits stay out of the PR) and a worktree at `.worktree/search-cache/`, runs baseline tests to confirm a clean starting point.
 
-**TDD loop** — For each task: writes a failing test, implements the minimum to pass, refactors, and commits with a structured message.
+**TDD loop** — For each task: writes a failing test, implements the minimum to pass, refactors, and commits with a structured message. A task that changes no behaviour (refactor, doc, chore, test-only) instead shows the full suite green before and after.
 
 **Review** — Three perspectives weigh in on the full diff:
 

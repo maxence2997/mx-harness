@@ -122,3 +122,12 @@
   `--git-common-dir`. Feature worktrees moved to `.worktree/<name>/`.
   ✅ Resolve project paths from the main checkout. ❌ Assume the current
   toplevel is the repository the feature belongs to.
+- (2026-12-11, from the same audit) Rules decided with the owner after
+  the audit: a task that changes no behaviour proves itself with the
+  suite green before and after instead of a failing test; the retry
+  ladder ends one way everywhere (two rounds a tier, four in total, then
+  ask); review covers logic and security; operational-risk warnings are
+  P1; mx-team-review no longer pauses after a direct run; triage runs the
+  suite before committing a fix and undoes a failing fix by hand.
+  ✅ State an ending once and point at it. ❌ Let three files each
+  describe where escalation stops.

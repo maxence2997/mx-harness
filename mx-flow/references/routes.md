@@ -43,5 +43,6 @@ Lite themselves → say which one turned up and ask instead):
   /mx-brainstorm for it (Phase 1 as written in SKILL.md);
 - the plan needs more than about 3 tasks, or a task touches a public API,
   data migration, concurrency or auth/security;
-- triage fixed a P0 or P1 finding → run the full Phase 5b loop on the
+- triage fixed a P0 finding, or a P1 finding the report marked 🔴 error →
+  run the full Phase 5b loop on the
   result; the lite round counts as its first iteration.

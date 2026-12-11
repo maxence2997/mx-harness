@@ -145,7 +145,10 @@ Read the relevant existing code before writing anything.
 HARD RULES (violating any = failed task):
 1. Iron Law — write the failing test first, run the runner, and read
    the failure output before any production code exists: seeing it fail
-   is what shows the test can catch the bug.
+   is what shows the test can catch the bug. A task the plan types
+   `refactor`, `doc`, `chore` or test-only, whose What names no behaviour
+   change, instead runs the full suite before and after — both green; if
+   it needs an existing test edited, stop and report.
 2. Vertical slices — one test → its minimal implementation → next test.
    Never batch tests up front.
 3. Minimal GREEN — only enough code to pass the current test; no
@@ -160,7 +163,8 @@ HARD RULES (violating any = failed task):
 7. Leave commits and plan.md to the orchestrator, which owns both, and
    edit only files inside this task's blast radius.
 ACCEPTANCE:
-- RED shown: paste the failing-test output (before any implementation).
+- RED shown: paste the failing-test output (before any implementation);
+  no-behaviour task: the green suite output before the change.
 - GREEN shown: paste the passing output AND the tail of the full suite.
 - Every changed file listed; diff confined to the task's Files — explain
   any file beyond them.
