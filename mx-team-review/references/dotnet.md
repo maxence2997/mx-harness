@@ -101,7 +101,9 @@ await using var stream = new FileStream(path, FileMode.Open);
 // ❌ N+1: each order queries customer separately
 var orders = await _ctx.Orders.ToListAsync();
 foreach (var order in orders)
+{
     var customer = await _ctx.Customers.FindAsync(order.CustomerId);
+}
 
 // ✅ single JOIN
 var orders = await _ctx.Orders.Include(o => o.Customer).ToListAsync();
@@ -158,13 +160,21 @@ Applies to: `if`, `else`, `else if`, `for`, `foreach`, `while`, `do`.
 ```csharp
 // ❌ if-else chain — verbose, easy to miss a case
 if (status == "pending")
+{
     return HandlePending(order);
+}
 else if (status == "confirmed")
+{
     return HandleConfirmed(order);
+}
 else if (status == "shipped")
+{
     return HandleShipped(order);
+}
 else
+{
     throw new InvalidOperationException($"Unknown status: {status}");
+}
 
 // ✅ switch expression — concise, compiler warns on missing cases (with enum)
 return status switch
@@ -205,11 +215,15 @@ return action switch
 ```csharp
 // ❌ nested if conditions
 if (order.Status == "confirmed" && order.Total > 1000 && order.IsPriority)
+{
     ApplyDiscount(order);
+}
 
 // ✅ property pattern — reads like a spec
 if (order is { Status: "confirmed", Total: > 1000, IsPriority: true })
+{
     ApplyDiscount(order);
+}
 ```
 
 **Switch on enum must handle all cases or have an explicit default with throw:**

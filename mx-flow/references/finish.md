@@ -13,8 +13,13 @@ MAIN_ROOT=$(cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd)
 cd "$MAIN_ROOT"
 ```
 
-(in a normal checkout MAIN_ROOT resolves to the same directory as
-REPO_ROOT)
+(MAIN_ROOT as in SKILL.md's path resolution)
+
+`<branch-name>` and `<base-branch>` below are the `Branch:` and `Base:`
+lines of `.mx/<name>/plan.md` (strip `origin/` from the base). No plan, or
+a plan without them: take the branch from
+`git -C <WORKTREE> branch --show-current` (WORKTREE per SKILL.md's path
+resolution) and resolve the base as Phase 4.2 does.
 
 Then collect merge evidence, in order — stop as soon as (a) and (b) hold:
 
@@ -32,7 +37,8 @@ Then collect merge evidence, in order — stop as soon as (a) and (b) hold:
   is 0, or the upstream is gone (the remote branch was deleted after the
   merge — itself merge evidence)
 - **(d) Worktree clean** —
-  `git -C .mx/<name>/worktree status --porcelain` is empty
+  `git -C .worktree/<name> status --porcelain` is empty (use the
+  feature's WORKTREE path when SKILL.md's path resolution gives another)
 
 If (a) is unavailable (no `gh`/`glab`, no auth, no remote) but (b) holds,
 that is sufficient. Only if neither (a) nor (b) can be established: ask
@@ -73,11 +79,17 @@ outside `.mx/<name>/tmp/`.
 
 ## 8.5 — Remove the worktree
 
+Use the feature's WORKTREE path — `.worktree/<name>` unless SKILL.md's
+path resolution says otherwise:
+
 ```bash
-git worktree remove .mx/<name>/worktree
+git worktree remove .worktree/<name> && { rmdir .worktree 2>/dev/null || true; }
 ```
 
-**If the command succeeds:** report `Worktree removed.`
+The `rmdir` drops `.worktree/` only when no other feature's worktree is
+left in it.
+
+**If `git worktree remove` succeeds:** report `Worktree removed.`
 
 **If git refuses** (uncommitted changes detected):
 
@@ -85,9 +97,9 @@ git worktree remove .mx/<name>/worktree
 git worktree remove failed — the worktree has uncommitted changes.
 
 Either:
-  1. Go into .mx/<name>/worktree, commit or discard changes, then re-run /mx-flow finish
+  1. Go into .worktree/<name>, commit or discard changes, then re-run /mx-flow finish
   2. Force remove (loses uncommitted changes):
-     git worktree remove --force .mx/<name>/worktree
+     git worktree remove --force .worktree/<name>
 ```
 
 Do not force-remove automatically. Wait for the user to decide.
@@ -124,6 +136,14 @@ If `.mx/<name>/` is now empty, remove it:
 rmdir .mx/<name>/ 2>/dev/null
 ```
 
+Then, only when the worktree and the branch are both gone, record the
+feature as finished — this file is how status tells a finished feature
+from one that only has a spec:
+
+```bash
+printf 'branch: %s\n' "<branch-name>" > ~/.mx/<project>/<name>/finished
+```
+
 ## 8.8 — Summary
 
 ```
@@ -133,6 +153,7 @@ Finished <name>:
   ✓ Temp directory deleted (.mx/<name>/tmp/)
   ✓ Worktree removed
   ✓ Branch deleted
+  ✓ Marked finished (~/.mx/<project>/<name>/finished)
 ```
 
 If any step was skipped due to a safety refusal, mark it with `○` and note

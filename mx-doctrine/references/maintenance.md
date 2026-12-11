@@ -11,7 +11,7 @@ mx-harness files exist in two places with different rules:
 | Location | Role | Editing rule |
 |---|---|---|
 | The git repo (`mx-harness/`) | Canonical source | All durable changes go here, through git. The clean working tree + history IS the backup. |
-| Installed copies (`~/.agents/skills/mx-*/`, reached through agent skill links) | Deployment | Treat as read-only. Follow the [installation and update contract](https://github.com/maxence2997/mx-harness#updates-and-migration), updated 2026-09-11; it defines repository-owned files, preserved references, migration backups, and failure handling. |
+| Installed copies (`~/.agents/skills/mx-*/`, reached through agent skill links) | Deployment | Treat as read-only. Follow the [installation and update contract](https://github.com/maxence2997/mx-harness#updates-and-migration), updated 2026-11-21; it defines repository-owned files, preserved references, migration backups, and failure handling. |
 
 If you find yourself improving an installed copy: stop, make the change in
 the repo instead, and tell the user to re-run `install.sh`. Exception: the
@@ -86,8 +86,8 @@ escalation, user correction), write the lesson down BEFORE ending the turn:
 | A judgment call decided wrongly | `judgment-rubrics.md` — a new ✅/❌ example under the matching §, or a new numbered signal |
 | Wrong tier or delegation shape | `model-dispatch.md` — routing-table row or §6 ladder note |
 | A recurring task shape worth templating | `delegation-templates.md` — new template |
-| A skill's procedure failed in the field | the fix: that skill's SKILL.md or references, as a plain operative rule (via §3/§4 rules above); the dated lesson: `diagnosis.md` "Additional findings" |
-| Environment truth or degradation warning | `diagnosis.md` — dated line under "Additional findings" |
+| A skill's procedure failed in the field | the fix: that skill's SKILL.md or references, as a plain operative rule (via §3/§4 rules above); the dated lesson: `findings-log.md` |
+| Environment truth or degradation warning | `findings-log.md` — dated line |
 
 Format (three lines, dated):
 
@@ -106,8 +106,8 @@ Triggers: any `description:` > 50 words; any SKILL.md > ~450 lines
 content may justifiably keep a file larger; mx-flow/SKILL.md is a thin
 router (target ≤ ~320 lines; guards, gates and the phase skeleton) with
 per-phase references read on entry; investigate if it grows past ~350
-lines or a reference file passes ~300 (measured 2026-09-07: router 320
-lines, largest reference 197)); any file
+lines or a reference file passes ~300 (measured 2026-12-11: router 349
+lines, largest reference 196)); any file
 in this directory > ~300 lines; the same concept stated in 2+ places.
 
 How: rely on git history as the archive; merge duplicate lessons into the

@@ -39,11 +39,15 @@ not run the command again during this skill run, even if it reported a failure.
 
 ## Orchestrated mode
 
-Step 6 (interactive review of the report) pauses for the user. **When
-invoked from an orchestrator at all (mx-flow Phase 5b, or any orchestrator
-that declares auto-proceed for a gate), skip the pause**: save and display
-the report, then return control — triage happens in the orchestrator's
-next step. When invoked directly by the user, Step 6 applies as written.
+**When invoked from an orchestrator at all (mx-flow Phase 5b, or any
+orchestrator that declares auto-proceed for a gate), skip Step 6**: save
+and display the report, then return control — triage happens in the
+orchestrator's next step.
+
+An orchestrator may also ask for the single-pass path (mx-flow's lite
+route does): use Step 4B whatever the diff size and whether or not the
+Agent tool is available, and say so in the report header. Step 1.5's
+docs-only path still takes precedence.
 
 ---
 
@@ -81,12 +85,21 @@ target path now (Step 3 reuses the list).
 
 - **No source files** (docs/config only — `.md`, `.txt`, `.json`, `.yaml`,
   `.yml`, `.toml`, `.xml`): say so and run a **single Future Maintainer
-  pass** (Step 4B, perspective 3 only — no Tech Lead synthesis). **Do not
-  dispatch reviewers.** Files routed here count as explicitly targeted, so
-  Step 3 reads them rather than applying its config skip-list.
+  pass** (Step 4B, perspective 3 only — no Tech Lead synthesis), with the
+  scope and severity grading under "Docs/config-only diff" in
+  `references/prompts.md`. **Do not dispatch reviewers.** Files routed here
+  count as explicitly targeted, so Step 3 reads them rather than applying
+  its config skip-list.
 - **Under ~30 changed lines in a single file** (diff mode; in repo mode, a
   single file of comparable size): use **Step 4B** regardless of Agent-tool
   availability.
+- **Over 1,500 changed lines** (repo mode: lines read) — too much for one
+  reviewer to read alongside the standards and still cite lines exactly:
+  split by top-level directory (root files form one part), a directory
+  still over the bound by its subdirectories, and a part that cannot be
+  split further by file. Run Step 4 once per part — Step 4B when
+  single-pass was requested — and merge the parts' issues and highlights
+  into one report whose header says `split by directory: <parts>`.
 - **Otherwise**: continue with the full pipeline.
 
 State which path you took in the report header (Step 5).
@@ -206,6 +219,12 @@ missing, apply this sentence as written).
 
 Collect the final merged JSON.
 
+If the Tech Lead returns no output, an error, or invalid JSON: **retry
+once**. If it fails again, use the reviewers' issues and highlights
+unmerged, each issue's message prefixed with its perspective, and put
+`⚠️ synthesis unavailable — reviewer findings unmerged` in the report
+header notes.
+
 ### Step 4B: Single-Pass Fallback (no Agent/Task tool)
 
 Perform all four perspectives yourself, sequentially, using the prompts
@@ -236,7 +255,8 @@ readers calibrate their trust.
 
 ## Step 5: Report Generation
 
-Take the Tech Lead's final JSON — or, on the Step 1.5 docs-only path, the
+Take the Tech Lead's final JSON — or the unmerged reviewer issues when
+synthesis failed (Step 4A), or, on the Step 1.5 docs-only path, the
 single reviewer's JSON, whose `issues` and `highlights` have the same
 shape — and format the report.
 
@@ -275,7 +295,7 @@ shape — and format the report.
 
 Severity emoji: 🔴 error, 🟡 warning, 🔵 suggestion
 
-Triage maps these to P0–P3 using
+Triage maps these to finding severity P0–P3 using
 `${CLAUDE_SKILL_DIR}/../mx-review-triage/references/SEVERITY.md` (if
 missing, the mapping still is not yours to make) — do not emit P-levels
 here.
@@ -292,53 +312,45 @@ If there are no highlights, omit the ✨ Highlights section entirely.
 
 **Output actions:**
 
-1. Detect active feature:
-   - Resolve repo root: `REPO_ROOT=$(git rev-parse --show-toplevel)`
-   - If running inside a linked worktree, `.mx/` lives in the MAIN
-     repository, not the worktree — resolve it too:
-     `MAIN_ROOT=$(cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd)`
-     (in a normal checkout `MAIN_ROOT` resolves to the same directory as
-     `REPO_ROOT`)
-   - Look for any `.mx/*/plan.md` under `$REPO_ROOT`, then under
-     `$MAIN_ROOT` — take the first match as the active feature
-   - If found → report directory is `.mx/<name>/tmp/` (create if needed)
-   - If not found → report directory is `/tmp/review-reports/` on Unix or
-     `%TEMP%\review-reports\` on Windows (create if needed)
+1. Resolve the report directory — exactly one (`/mx-review-triage` reads
+   from the directory this rule gives):
+   - `.mx/` lives in the main repository, also when running inside a linked
+     worktree. `<main-root>` is the output of:
+     `cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd`
+     (not a git repository → no active feature, and `<repo>` is the
+     current directory's base name)
+   - The active feature is the `<name>` for which
+     `<main-root>/.mx/<name>/plan.md` exists and the current branch
+     (`git branch --show-current`) is `<name>` or ends in `/<name>`.
+   - Active feature → `<main-root>/.mx/<name>/tmp/`
+   - None → `/tmp/review-reports/<repo>/` on Unix or
+     `%TEMP%\review-reports\<repo>\` on Windows, where `<repo>` is the base
+     name of `<main-root>`
+
+   Create the directory if needed.
 2. Save the report as `{report-dir}/review-{YYYYMMDD-HHmmss}.md`
 3. Display the full report in the terminal
 
 ---
 
-## Step 6: Interactive Review
+## Step 6: Hand-off
 
 (Skipped in orchestrated mode — see "Orchestrated mode" above.)
 
-After displaying the report, ask:
-
-```
-Please review the report. Any changes needed?
-```
-
-**If the user requests changes:**
-
-1. Discuss the issue with the user
-2. Modify the report and update the saved file accordingly
-3. Display the updated report
-4. Ask again: `Any other changes?`
-5. Repeat until the user confirms
-
-**If the user confirms (e.g., "no", "OK", "looks good"):**
-
-Done. Display the saved report path with a reminder:
+Right after the report, print this and end the run — do not ask anything:
 
 ```
 📄 Report saved: {report-dir}/review-{timestamp}.md
+Next: /mx-review-triage --source review
 ```
 
-If saved to `/tmp/review-reports/`, add a note:
+If the report went to the temp fallback directory, add:
 ```
-⚠️  No active feature detected — report saved to /tmp (cleared on reboot). Run from within a feature workflow to save under .mx/<name>/tmp/ instead.
+⚠️  No active feature detected — report saved to a temp directory (cleared on reboot). Run from within a feature workflow to save under .mx/<name>/tmp/ instead.
 ```
+
+If the user then asks for changes, apply them to the report and the saved
+file, and display it again.
 
 ---
 

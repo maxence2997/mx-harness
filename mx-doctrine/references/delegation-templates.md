@@ -5,8 +5,8 @@
 > can't fill in ACCEPTANCE, you don't understand the task yet** — stop and
 > clarify it for yourself first.
 >
-> Tier suggestions follow `model-dispatch.md` §4. The Agent tool has no
-> effort parameter — tier choice IS the effort knob. In a harness without a
+> Tier suggestions follow `model-dispatch.md` §4; these templates set the
+> tier and leave `effort` alone (why: `model-dispatch.md` §1). In a harness without a
 > subagent tool (`model-dispatch.md` §0), these templates still earn their
 > keep as self-checklists: fill one in, then execute it yourself.
 
@@ -145,7 +145,10 @@ Read the relevant existing code before writing anything.
 HARD RULES (violating any = failed task):
 1. Iron Law — write the failing test first, run the runner, and read
    the failure output before any production code exists: seeing it fail
-   is what shows the test can catch the bug.
+   is what shows the test can catch the bug. A task the plan types
+   `refactor`, `doc`, `chore` or test-only, whose What names no behaviour
+   change, instead runs the full suite before and after — both green; if
+   it needs an existing test edited, stop and report.
 2. Vertical slices — one test → its minimal implementation → next test.
    Never batch tests up front.
 3. Minimal GREEN — only enough code to pass the current test; no
@@ -160,7 +163,8 @@ HARD RULES (violating any = failed task):
 7. Leave commits and plan.md to the orchestrator, which owns both, and
    edit only files inside this task's blast radius.
 ACCEPTANCE:
-- RED shown: paste the failing-test output (before any implementation).
+- RED shown: paste the failing-test output (before any implementation);
+  no-behaviour task: the green suite output before the change.
 - GREEN shown: paste the passing output AND the tail of the full suite.
 - Every changed file listed; diff confined to the task's Files — explain
   any file beyond them.

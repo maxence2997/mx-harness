@@ -7,8 +7,8 @@
 
 ## 5a — TDD cycle (per task, strictly serial)
 
-Execute the plan one task at a time, in plan order, in the execution mode
-chosen at GATE 1 (no recorded choice → inline):
+The two execution modes (SKILL.md Phase 5a holds the serial rule and the
+default):
 
 - **Inline** — the parent does the TDD cycle itself.
 - **Delegated** — dispatch each task to ONE `general-purpose` executor:
@@ -17,12 +17,8 @@ chosen at GATE 1 (no recorded choice → inline):
   (mx-doctrine delegation-templates §6). The executor writes tests and code
   only; the parent keeps verification, plan bookkeeping, and commits.
 
-Either mode is **strictly serial — one task in flight, ever**; no parallel
-dispatch (why: mx-doctrine model-dispatch §2). The escape hatch is
-the user's: they may switch modes between tasks at any time and their
-instruction always wins — take the switch on the next task, never mid-task.
-
-All rules in this phase bind whoever types — parent or executor.
+When the user switches modes, take the switch on the next task, never
+mid-task.
 
 ### Delegated mode — per-task protocol (parent side)
 
@@ -36,13 +32,13 @@ All rules in this phase bind whoever types — parent or executor.
    a claim, not evidence (model-dispatch §5).
 4. Verified green → mark the task `[x]` in plan.md, run
    /mx-commit --auto, walk SKILL.md's exit-condition checklist.
-   Failed → a burned round at the executor's tier. Apply the
-   model-dispatch §6 ladder with the parent as the tier above
-   strongest: mid fails twice → strongest executor with the full
-   failure trail; strongest executor fails twice → the parent takes
-   the task inline (this satisfies Non-negotiable 5's escalation).
-   The §6 absolute cap always wins over further escalation: 4 failed
-   rounds on one task across all tiers → stop and ask the user.
+   Failed → a burned round at the executor's tier (counting rule:
+   model-dispatch §6). Two failed rounds at a tier → the next tier up
+   with the full failure trail: a mid executor hands over to a strongest
+   executor, a strongest executor to the parent inline. 4 failed rounds
+   on the task in total → stop and ask the user, wherever the ladder is
+   — so a task that started at mid ends there after the strongest
+   executor's two rounds.
 
 Phase 2's plan checks validated the ordering, so plan order already
 satisfies every dependency — take the tasks as written, in order.
@@ -65,6 +61,15 @@ actual behavior. Each test must respond to what you learned from the
 previous cycle.
 
 ### For each `[ ]` task in the plan:
+
+**No-behaviour task** (`refactor`, `doc`, `chore`, test-only — the plan's
+What names no new or changed behaviour): skip Red and Green. Run the full
+suite first, make the change, run it again; both green. A test-only task
+adds tests for behaviour that already exists, so its new tests pass at
+once — check each would fail if the behaviour were broken. If an existing
+test has to change, or the suite goes red because of the intended change,
+the task changes behaviour: stop, retype it `feat` or `fix` in plan.md and
+take Red first. The rest of this section applies as written.
 
 **Read the task** — Read `LOCAL_MX/plan.md` and identify the next `[ ]`
 task. Read its full specification (What, Test, Files). Read the relevant
@@ -147,8 +152,7 @@ Rules:
 
 **Update the plan and commit** — mark the task `[x]` in
 `LOCAL_MX/plan.md`, then run /mx-commit --auto for that task alone. Then
-walk SKILL.md's seven-box exit-condition checklist; if any item is
-unchecked, do not advance to the next task.
+walk SKILL.md's seven-box exit-condition checklist.
 
 ## 5b — Review (at milestone)
 
@@ -160,24 +164,18 @@ git diff $(git merge-base HEAD <base-branch>)..HEAD
 
 Run /mx-review-triage with `--source review` directly (no auto-detect).
 
-If either review skill is missing, say so once and satisfy Non-negotiable
-4 with a single self-review of the branch diff labelled `single-context,
-no team review` (per mx-doctrine model-dispatch §5); do not silently skip
-Phase 5b, and do not treat the missing skill as permission to skip
-Phase 6.
+A missing review skill is handled by SKILL.md's Phase 5b guard.
 
 GATE 3 (see SKILL.md) auto-approves the "fix" items. After fixes are
-applied:
+applied (Lite route: `references/routes.md` replaces these two bullets):
 - If fixes were made → run the test suite → back to 5a for any new tasks,
   increment iteration counter
 - If clean (no fixes needed) → exit the loop
 
 ### Loop safety limit — escalation block
 
-The convergent loop has a maximum of **3 iterations** (one iteration = one
-full tdd → review → triage cycle).
-
-If the loop reaches 3 iterations without converging to clean:
+When the loop reaches SKILL.md's 3-iteration limit without converging to
+clean, show:
 
 ```
 [ESCALATE] Convergent loop has not resolved after 3 iterations.

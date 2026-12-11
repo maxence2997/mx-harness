@@ -50,7 +50,7 @@ Agent: [writes 200 lines of code]
 ```
 User:  /mx-flow "Add caching to the search endpoint"
 Agent: → Asks: Redis or in-memory? TTL strategy? Cache invalidation scope?
-       → Writes design spec + ADR to ~/.mx/project/search-cache/
+       → Writes design spec (+ ADR when a real choice was made) to ~/.mx/project/search-cache/
        → Waits for approval before touching any code
 
        → Task 1: Cache interface (testable abstraction)
@@ -92,8 +92,8 @@ Most of these also run inside `mx-flow`; all of them work standalone.
 | [mx-brainstorm](mx-brainstorm/)       | Turn a rough idea into an approved design spec (ADR when a real choice was made) |
 | [mx-team-review](mx-team-review/)     | Standards-based 3-perspective code review (Go, C#) — Senior Engineer, SRE, Future Maintainer |
 | [mx-review-triage](mx-review-triage/) | Triage review findings into fix / track / skip buckets              |
-| [mx-commit](mx-commit/)               | Structured commit with enforced message format                      |
-| [mx-pr](mx-pr/)                       | Draft, review, and publish a PR to GitHub / GitLab (Bitbucket experimental) |
+| [mx-commit](mx-commit/)               | Deprecated — moves into mx-flow in the next major version. Commits per logical concern, following the project's message convention |
+| [mx-pr](mx-pr/)                       | Deprecated — moves into mx-flow in the next major version. Draft, review, and publish a PR to GitHub / GitLab (Bitbucket experimental) |
 | [mx-doctrine](mx-doctrine/)           | Shared execution doctrine: model dispatch, escalation, verification, judgment rubrics |
 
 ---

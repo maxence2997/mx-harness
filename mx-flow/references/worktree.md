@@ -16,8 +16,9 @@ Apply branch naming convention:
 | Maintenance, deps, tooling | `chore/<name>` |
 
 If the name has no prefix, derive it from the dominant commit type in
-plan.md (feat → `feat/`, fix → `bugfix/`, chore → `chore/`) and state the
-choice. Ask only if the plan mixes types with no clear majority.
+plan.md (feat → `feat/`, fix → `bugfix/`, doc → `fix/`, chore / refactor /
+test → `chore/`) and state the choice. The last segment of the branch name
+stays `<name>` — mx-team-review finds the feature's report directory by it. Ask only if the plan mixes types with no clear majority.
 If the name already has a correct prefix, proceed.
 
 ## 4.2 — Create the worktree
@@ -46,23 +47,32 @@ to base from. This value is **canonical**: Phases 5b, 6 and 7 and mx-pr use
 it rather than re-deriving one (strip the `origin/` prefix only where a
 platform CLI needs a branch *name*).
 
-Then create the worktree under LOCAL_MX. `--no-track` stops the new branch
-from tracking the base branch, so a plain `git push` before mx-pr's
-`git push -u` cannot land on the base:
+Then create the worktree at WORKTREE (`<repo-root>/.worktree/<name>/`),
+from the main repo directory. Keep `.worktree/` out of git the same way
+Phase 0 does for `.mx/`. `--no-track` stops the new branch from tracking
+the base branch, so a plain `git push` before mx-pr's `git push -u` cannot
+land on the base:
 
 ```bash
-git worktree add --no-track .mx/<name>/worktree -b <branch-name> <base-branch>
+git check-ignore -q .worktree/ || echo '.worktree/' >> "$(git rev-parse --git-path info/exclude)"
+git worktree add --no-track .worktree/<name> -b <branch-name> <base-branch>
 ```
 
-Verify it was created:
+If the branch already exists, the command fails: stop and ask whether to
+reuse it (`git worktree add .worktree/<name> <branch-name>`) or pick
+another branch name that still ends in `/<name>`. Verify the worktree was created:
 
 ```bash
 git worktree list
 ```
 
+Record both values for later sessions — insert two lines under the
+`> Design spec:` line of `LOCAL_MX/plan.md`: `Branch: <branch-name>` and
+`Base: <base-branch>`. Status and finish read them.
+
 ## 4.3 — Run project setup
 
-From inside the worktree (`.mx/<name>/worktree`), install dependencies
+From inside the worktree (`.worktree/<name>`), install dependencies
 using whatever the repo's lockfile / manifest indicates (go.mod,
 package.json + its lockfile, requirements.txt / pyproject.toml,
 Cargo.toml, …). If nothing is detected, skip — Phase 4.4's baseline run
@@ -85,14 +95,12 @@ runner-detection rule — Phases 5 and 6 reuse it):
    satisfied by a reviewable manual check documented in the commit — never
    by skipping it.
 
-**If baseline fails:**
-Report the failures and ask the user whether to proceed or investigate
-first. Do not proceed silently with a failing baseline.
+**If baseline fails:** SKILL.md's Phase 4 guard applies — report and ask.
 
 ## 4.5 — Report
 
 ```
-Worktree ready at .mx/<name>/worktree/
+Worktree ready at .worktree/<name>/
 Branch  : <branch-name>
 Baseline: <N> tests passing
 ```

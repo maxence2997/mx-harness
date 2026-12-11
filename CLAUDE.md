@@ -27,7 +27,7 @@ author: Maxence Yang
 github: https://github.com/maxence2997/mx-harness
 source: https://github.com/maxence2997/mx-harness/tree/main/<slug>
 user-invocable: true
-allowed-tools:
+allowed-tools:                                  # these four at least; Edit, Write, Agent, Task where the skill needs them
   - Bash
   - Read
   - Glob
@@ -48,7 +48,7 @@ When **adding** a new skill, also append it to `install.sh`'s `SKILLS=(...)` arr
 
 ## `install.sh` behavior — don't break the lock
 
-The canonical installation and update contract is [README.md — Updates and migration](README.md#updates-and-migration), updated 2026-09-11. Read it before changing the installer. It covers the shared copy, agent links, custom reference reconciliation, checkout protection, legacy path migration, and prune failures.
+The canonical installation and update contract is [README.md — Updates and migration](README.md#updates-and-migration), updated 2026-11-21. Read it before changing the installer. It covers the shared copy, agent links, custom reference reconciliation, checkout protection, legacy path migration, and prune failures.
 
 Keep user-tunable templates and prompts under `references/`; the contract treats `SKILL.md` and `README.md` as repository-owned files. Source selection and supported destinations are documented in [Installation and updates](README.md#installation-and-updates).
 
@@ -68,9 +68,12 @@ Skills coordinate via two parallel directory trees. If you're editing a skill th
 Resolve them with:
 
 ```bash
-REPO_ROOT=$(git rev-parse --show-toplevel)
-PROJECT=$(basename "$REPO_ROOT")
+GIT_COMMON=$(git rev-parse --git-common-dir) || { echo "not a git repo"; exit 1; }
+MAIN_ROOT=$(cd "$(dirname "$GIT_COMMON")" && pwd)
+PROJECT=$(basename "$MAIN_ROOT")
 ```
+
+`<repo-root>` is MAIN_ROOT, the main checkout — `git rev-parse --show-toplevel` would return the worktree when a skill runs inside one. A feature's git worktree lives at `<repo-root>/.worktree/<name>/`.
 
 ## Commit style
 

@@ -35,21 +35,23 @@ Two spellings differ across harnesses; neither changes the instruction:
   same-directory reads; `${CLAUDE_SKILL_DIR}/../<skill>/references/<file>`
   plus a missing-file fallback for cross-skill reads.
 
-## §1 Verified environment facts (Claude Code, 2026-07-07)
+## §1 Verified environment facts (Claude Code, 2026-07-07 unless a fact carries its own date)
 
 - Subagents spawn via the **Agent** tool (renamed from `Task` in v2.1.63;
   `Task` still works as an alias). Common types: `Explore` (read-only
   search — cannot edit), `Plan` (read-only architecture planning),
   `general-purpose` (full tools), plus a default catch-all. Check the
   types listed in your own session; do not assume this list.
-- Agent accepts a **`model` override**. Tiers available 2026-07-07:
-  `haiku` | `sonnet` | `opus` (a higher limited-availability tier may
-  appear in some environments — never depend on it). Model names WILL
-  drift; read the enum in your schema, map by tier: *small/cheap*,
-  *mid/default*, *strongest available*.
-- The Agent tool has **no effort parameter** — tier choice IS the effort
-  knob. (Per-agent effort exists only inside Claude Code's opt-in Workflow
-  orchestration tool; mx-* skills do not require it.)
+- Agent accepts a **`model` override**. Enum seen 2026-12-11:
+  `haiku` | `sonnet` | `opus` | `fable` (2026-07-07 it was the first
+  three; a tier may be missing in some environments — never depend on
+  one name). Model names WILL drift; read the enum in your schema, map by
+  tier: *small/cheap*, *mid/default*, *strongest available*. The names in
+  §4 are examples of each tier, not the rule.
+- Agent has an optional **`effort` parameter** (`low` … `max`; seen
+  2026-12-11, absent 2026-07-07). Its own description reserves it for an
+  explicit request from the user or from instructions, so mx-* skills do
+  not set it — tier choice stays the knob these files use.
 - Independent Agent calls placed in ONE message run in parallel — that is
   how mx-team-review's three reviewers get their concurrency.
 - `allowed-tools` in SKILL.md frontmatter is a **permission pre-grant, not
@@ -105,13 +107,14 @@ user — protect it.
   who types during execution is a speed/cost tradeoff the user owns, not
   a rule. Inline in the parent is fastest; a serial executor sub-agent
   per task (tier per §4) is cheaper when the main loop sits above the
-  strongest dispatchable tier. mx-flow asks at GATE 1 and records the
-  choice — recommend delegation on a tier gap, but the user's pick wins.
-  Serial either way; parallel execution stays removed.
-  ✅ ask once at GATE 1, then one `opus` executor per task / ❌ silently
-  hard-coding either mode because a heuristic says so
-  (2026-09-07: GATE 1 states the mode instead of asking — delegated on a
-  tier gap, inline otherwise; the user can switch at any time.)
+  strongest dispatchable tier. mx-flow states the mode with the GATE 1
+  approval — delegated on a tier gap, inline otherwise — and the user's
+  pick wins at any time. Serial either way; parallel execution stays
+  removed.
+  ✅ state the mode once at GATE 1, then one serial executor per task
+  (tier per §4) on a tier gap / ❌ hard-coding either mode so the user
+  cannot switch
+  (2026-09-07: changed from asking at GATE 1 to stating the mode.)
 
 ## §3 Every delegation carries three things
 
@@ -129,15 +132,15 @@ orchestrator, not prose for a human.
 
 ## §4 Routing table
 
-Default worker is the **mid tier (`sonnet`)**. Escalate on signal (§6), not
+Default worker is the **mid tier (e.g. `sonnet`)**. Escalate on signal (§6), not
 on vibes. Set `model` explicitly on every Agent call; omitting it inherits
 the main-loop model — do that only deliberately, not as a shortcut.
 
 | Tier | Route here | Never route here |
 |---|---|---|
-| small (`haiku`) | Batch-apply of an exact, already-proven recipe (rename sweep, import fix); trivial lookups whose answer gets independently verified | Anything needing repo-idiom judgment, debugging, API design |
-| mid (`sonnet`) | Searches (Explore), well-specified implementation where the failing test already exists, first-pass reviews, read-back verification, research summarization | Ambiguous design work; a subtask that already failed twice at this tier (§6) |
-| strongest (`opus`) | Design/architecture decisions, gnarly debugging, adversarial review of risky diffs, spec writing, second opinions on high-risk judgment, anything mid tier failed at twice | Mechanical bulk work (pure waste) |
+| small (e.g. `haiku`) | Batch-apply of an exact, already-proven recipe (rename sweep, import fix); trivial lookups whose answer gets independently verified | Anything needing repo-idiom judgment, debugging, API design |
+| mid (e.g. `sonnet`) | Searches (Explore), well-specified implementation where the failing test already exists, first-pass reviews, read-back verification, research summarization | Ambiguous design work; a subtask that already failed twice at this tier (§6) |
+| strongest (e.g. `opus`) | Design/architecture decisions, gnarly debugging, adversarial review of risky diffs, spec writing, second opinions on high-risk judgment, anything mid tier failed at twice | Mechanical bulk work (pure waste) |
 
 **Where the mx-* skills dispatch (defaults, override on signal):**
 

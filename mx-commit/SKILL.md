@@ -1,11 +1,10 @@
 ---
 name: mx-commit
 description: >
-  Commit all pending changes as one commit per logical concern, following the
-  project's message convention (default: type prefix, 50-char subject,
-  English). Use when the working tree may hold several changes or the
-  convention must be enforced; a single trivial change can use plain git commit.
-  Usage: /mx-commit [--auto]
+  Deprecated: still works; joins mx-flow in the next major version.
+  Commit pending changes as one commit per logical concern, following the
+  project's message convention. Use when the working tree holds several
+  changes or the convention must be enforced. Usage: /mx-commit [--auto]
 author: Maxence Yang
 github: https://github.com/maxence2997/mx-harness
 source: https://github.com/maxence2997/mx-harness/tree/main/mx-commit
@@ -28,6 +27,13 @@ news. Show the user anything it prints. If the output starts with
 `mx-harness updated`, re-read this SKILL.md. Then continue with the skill; do
 not run the command again during this skill run, even if it reported a failure.
 
+## Deprecated
+
+This skill still works and mx-flow still calls it. The next major version
+moves it into mx-flow and removes the standalone command. When the user
+invoked it directly, say so in one line at the end of the run; under an
+orchestrator, say nothing.
+
 ## Trigger
 
 ```
@@ -37,115 +43,45 @@ not run the command again during this skill run, even if it reported a failure.
 
 Use `--auto` when invoked from an orchestrating skill (e.g. mx-flow). Use the default when invoked directly by the user.
 
----
-
 ## Hard Rules (never violate)
 
 - Never use `--no-verify` or `--no-gpg-sign` unless the user explicitly requests it.
 - Never amend a commit that has already been pushed.
-- Never commit files that likely contain secrets (`.env`, credentials, private keys).
+- Never commit files that likely contain secrets (`.env`, credentials, private keys such as `*.pem` or `*.key`).
 
----
+## Step 1 — Load the convention
 
-## Step 1 — Load commit message rules
-
-Read `references/commit-message.md` (located in the same directory as this SKILL.md).
-This file contains the default format, type definitions, rules, and examples to follow when drafting the commit message.
+Read `references/commit-message.md` (located in the same directory as this SKILL.md): the default format, types, rules and examples.
 
 Then check whether the repository documents its own commit convention: a section on commit messages in `CLAUDE.md`, `AGENTS.md` or `CONTRIBUTING.md` at the repo root, or in `.github/CONTRIBUTING.md`. Where it differs from the defaults (subject format or length, body style, types, language), follow the repository, and keep the defaults for anything it leaves unsaid. Say which file you followed.
 
----
+## Step 2 — Group by logical concern
 
-## Step 2 — Inspect all pending changes
+Look at all pending changes, staged and unstaged together. If there are none, tell the user and stop.
 
-```bash
-git status
-git diff          # unstaged
-git diff --staged # staged
-```
+Screen the file list before grouping: a file the secrets rule above covers goes into no unit — name it in the output and leave it uncommitted.
 
-If there are no changes at all (nothing staged, nothing modified), tell the user and stop.
+Group the rest into **logical units**, one commit each:
 
----
+- A unit is one coherent change with exactly one commit type.
+- Files of the same behaviour change belong together; test files go with their implementation.
+- Unrelated changes are split into separate units, committed dependencies first.
 
-## Step 3 — Group by logical concern
+If everything is one concern, say so in one line and use a single unit. A trivial change (typo, bump, comment) gets a subject and no body; Step 1's subject format and length limit still apply.
 
-Analyse all pending changes (staged and unstaged together) and group them into one or more **logical units**. A logical unit is a set of files that together represent exactly one coherent change with a single `type`.
+## Step 3 — Draft and commit
 
-If all pending changes are one coherent change (single concern, one type), say so in one line and go straight to Step 4 with a single unit — no grouping analysis. Subject only, no body, when the change is trivial (typo, bump, comment); the subject format and length limit from Step 1 still apply.
+Draft one message per unit in Step 1's convention. Without `--auto`, present all drafts grouped by unit and wait for approval before committing any of them. With `--auto`, commit every unit without pausing.
 
-Rules:
-- A logical unit maps to exactly one commit type (`feat`, `fix`, `refactor`, `doc`, `test`, `chore`, …)
-- Files that belong to the same behaviour change belong in the same unit
-- Test files and their corresponding implementation belong in the same unit
-- Unrelated changes must be split into separate units
-
-If changes span multiple logical units, plan the commit order (dependencies first).
-
----
-
-## Step 4 — Draft commit messages
-
-For each logical unit, draft a commit message following the convention from Step 1 — the repository's where it documents one, the defaults everywhere else:
-
-1. Subject line in the convention's format and within its length limit (default: `<type>: <subject>`, ≤ 50 characters).
-2. Optional body in the convention's body style (default: at most 3 numbered items, each ≤ 50 characters).
-
-If `--auto` was **not** passed, present all drafts to the user grouped by unit before committing any of them. Wait for approval.
-
----
-
-## Step 5 — Commit each unit
-
-For each logical unit in order:
-
-1. Stage only the files in that unit:
-```bash
-git add <file1> <file2> ...
-```
-
-2. Commit using a HEREDOC:
-```bash
-git commit -m "$(cat <<'EOF'
-<subject line>
-
-<body, if any>
-EOF
-)"
-```
+Commit the units in order. Stage only the files of the unit being committed, by file name (`git add <file1> <file2> ...`).
 
 If `git commit` exits non-zero (hook rejection, empty commit, signing failure), stop the
 run — that unit is not committed. Report the hook output verbatim, list which units were
 committed and which were not yet attempted, and leave the working tree as it is.
-Never retry with `--no-verify` (see Hard Rules above).
+Never retry with `--no-verify`.
 
-If `--auto` was passed, proceed through all units without pausing.
+If a commit needs correcting afterwards — this run's or an earlier one — the amend rule above decides how: amend only when `git branch -r --contains <hash>` prints nothing; otherwise add a new commit.
 
----
+## Step 4 — Report
 
-## Step 6 — Verify
-
-Run exactly one command and render the summary from its output — nothing else:
-
-```bash
-git log -3 --oneline --stat
-```
-
-(use `-<n+2>` when this run made n > 1 commits, so the two preceding commits are still in range).
-
-For each commit just made, show the full block:
-```
-✔ <hash-short>  <type>: <subject>
-  <file1>  +{n} -{n}
-  <file2>  +{n} -{n}
-```
-
-Then show the two commits before those, hash and subject only:
-```
-  <hash-short>  <type>: <subject>
-  <hash-short>  <type>: <subject>
-```
-
-If multiple commits were made in this run, all of them get the full block. The two trailing entries are always the ones immediately preceding this run.
-
-Never print `✔` for a unit whose `git commit` exited non-zero — no commit exists for it. Report that unit as failed with the hook output, as required in Step 5.
+Show the commits this run made — short hash, subject, files changed — from a single `git log -<n> --oneline --stat` call, where n is the number of commits this run made. Never report a unit as committed when its `git commit` exited non-zero: no commit exists for it, so report it as failed with the hook output.

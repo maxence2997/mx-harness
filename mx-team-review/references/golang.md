@@ -23,7 +23,7 @@ logger.Info("order created", zap.String("order_id", orderId))
 
 **TraceID via context:**
 ```go
-traceID := ctx.Value(TraceIDKey).(string)
+traceID, _ := ctx.Value(TraceIDKey).(string) // comma-ok: a missing key gives "", not a panic
 logger := slog.With("trace_id", traceID)
 logger.Info("calling payment service", "order_id", orderId)
 ```
@@ -84,12 +84,15 @@ defer resp.Body.Close()
 **Never ignore errors with `_`:**
 ```go
 // ❌
-os.Remove(tmpFile)
-json.Unmarshal(data, &result)
+_ = os.Remove(tmpFile)
+json.Unmarshal(data, &result) // dropping the return value is the same mistake
 
 // ✅
 if err := os.Remove(tmpFile); err != nil {
     slog.Warn("failed to remove temp file", "path", tmpFile, "error", err)
+}
+if err := json.Unmarshal(data, &result); err != nil {
+    return fmt.Errorf("decode result: %w", err)
 }
 ```
 
@@ -159,7 +162,8 @@ results := make([]Order, 0, len(ids))
 // ❌ new client per request
 func callAPI(url string) {
     client := &http.Client{}
-    resp, _ := client.Get(url)
+    resp, err := client.Get(url)
+    // ...
 }
 
 // ✅ package-level or DI-injected

@@ -27,7 +27,7 @@ Each reviewer must produce a JSON object with this structure:
       "line": 42,
       "severity": "error | warning | suggestion",
       "confidence": "high | medium | low — how likely the issue is real",
-      "category": "logging | race-condition | testing | comment | exception | performance | async | di | architecture",
+      "category": "logging | race-condition | testing | comment | exception | performance | async | di | architecture | simplicity | scope-creep | metrics | naming | logic | security | docs",
       "message": "Description of the issue",
       "suggestion": "Concrete improvement, may include a code snippet"
     }
@@ -95,6 +95,8 @@ list only says which of them are yours:
 - Over-engineering, unnecessary abstraction, premature generalization — principles.md §P1 — Simplicity / Over-engineering
 - Edits unrelated to the change (drive-by reformatting, unrequested refactors, while-I-was-here cleanup) — principles.md §P1 — Surgical Changes / Scope Creep
 - Idiomatic patterns and existing codebase conventions — the language spec, when one applies
+- Logic errors: wrong conditions, off-by-one, unhandled states, incorrect error paths — principles.md §P0 — Logic Correctness
+- Security: input validation, authn/authz, secrets, injection, unsafe deserialization — principles.md §P0 — Security
 
 Focus areas (highlights):
 - Clean separation of concerns or layering done well
@@ -179,6 +181,21 @@ Set "specs_read" to the filenames of the standards files you read.
 Output JSON only. No prose, no markdown, no explanation outside the JSON.
 ```
 
+### Docs/config-only diff
+
+On the docs-only path (SKILL.md Step 1.5), replace the "Scope you own"
+list above with:
+
+```
+- Accuracy: every statement, command, path and name matches the code or config it describes
+- Broken references: files, headings, links, commands or options that do not exist
+- Contradictions within the file or with another file in the repository
+- Instructions a reader could not follow as written
+Set "category" to "docs". Severity: error = following the text fails or
+does harm; warning = a contradiction or ambiguity the reader must resolve;
+suggestion = clearer wording.
+```
+
 ---
 
 ## Agent 4 — Tech Lead (Synthesizer)
@@ -196,7 +213,7 @@ Rules for issues:
 2. CONFIDENCE WEIGHTING: If multiple reviewers independently flagged the same issue, you should be more confident it is a real problem. This may justify raising severity. But do NOT tell the reader how many reviewers flagged it.
 3. RESOLVE CONFLICTS: If reviewers disagree, make the final call. Give one clear recommendation.
 4. FILTER NOISE: Remove false positives, overly speculative suggestions, and findings that don't apply to the actual code context. A reviewer's `confidence`, where given, tells you where to check hardest; it is not on its own a reason to drop a finding.
-5. SEVERITY ASSIGNMENT: Use your judgment. error = will cause bugs/crashes/data loss. warning = creates tech debt or operational risk. suggestion = improvement opportunity. Triage maps these to P0–P3 downstream, using `mx-review-triage/references/SEVERITY.md` — do not emit P-levels here.
+5. SEVERITY ASSIGNMENT: Use your judgment. error = will cause bugs/crashes/data loss. warning = creates tech debt or operational risk. suggestion = improvement opportunity. Triage maps these to finding severity P0–P3 downstream, using `mx-review-triage/references/SEVERITY.md` — do not emit P-levels here; the P-levels in principles.md rank rule areas, not findings.
 6. SORT: Group by file, then sort by severity (error → warning → suggestion).
 
 Rules for highlights:
@@ -225,7 +242,7 @@ Output a single JSON object:
       "file": "relative/path",
       "line": 42,
       "severity": "error | warning | suggestion",
-      "category": "logging | race-condition | testing | comment | exception | performance | async | di | architecture",
+      "category": "<the reviewer finding's category, unchanged; for a merged entry, that of the finding whose message you kept>",
       "message": "Clear description of the issue",
       "suggestion": "Concrete improvement, may include a code snippet"
     }

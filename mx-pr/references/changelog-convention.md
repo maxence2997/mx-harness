@@ -49,7 +49,7 @@ no narrative, no "we"/"this PR".
 2. State the user-visible effect, not the implementation.
 3. Name the concrete subject (flag, endpoint, command, config key) — no pronouns.
 4. Breaking change: prefix `**BREAKING**` and state the migration in the same line.
-5. Append the PR reference `(#<PR>)`; add the issue too if one exists.
+5. Append the PR reference `(#<PR>)` once the number is known — an entry written before the PR exists goes without it; add the issue too if one exists.
 
 ```
 // ❌ Narrative + background

@@ -50,7 +50,9 @@ Break the spec into the smallest tasks where each task:
 - Implements **one behavior** (not a file, not a layer)
 - Maps to **one commit type** (`feat`, `fix`, `refactor`, `test`, `chore`, `doc`)
 - Has a **concrete expected test**: what to write, what it verifies,
-  expected output
+  expected output — or, for a task that changes no behaviour (`refactor`,
+  `doc`, `chore`, or a `test`-only task), the existing tests that must stay
+  green or the existing behaviour the new tests cover
 - Can be committed independently without breaking the build
 
 **Forbidden content in any task:**
@@ -90,7 +92,7 @@ Write `LOCAL_MX/plan.md`:
 ## Tasks
 
 - [ ] Task 1 — feat: <subject>
-- [ ] Task 2 — test: <subject>
+- [ ] Task 2 — refactor: <subject>
 - [ ] Task 3 — fix: <subject>
 ```
 

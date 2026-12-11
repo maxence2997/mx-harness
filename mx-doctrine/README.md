@@ -1,7 +1,7 @@
 # mx-doctrine
 
 Shared execution doctrine for the mx-* skill suite. The other skills
-(mx-flow, mx-team-review, mx-pr, …) reference these files at the moments
+(mx-flow and mx-team-review today) reference these files at the moments
 they matter: before dispatching a sub-agent, after repeated failures,
 before declaring work done, before editing the harness itself.
 
@@ -14,6 +14,7 @@ before declaring work done, before editing the harness itself.
 | [references/delegation-templates.md](references/delegation-templates.md) | Fill-in-the-blank sub-agent prompts: search, implement, refactor, research, review, TDD task execution, plus a read-back verification stub and the shared report contract |
 | [references/maintenance.md](references/maintenance.md) | How to update mx-harness safely: repo vs installed copies, what may change autonomously vs needs the user, lesson write-back format, compaction triggers |
 | [references/diagnosis.md](references/diagnosis.md) | The measured 2026-07-07 diagnosis (token leaks, focus risks, error sources) that motivated the current structure, plus a 60-second re-audit procedure |
+| [references/findings-log.md](references/findings-log.md) | Dated findings and lessons recorded since that diagnosis — the incident behind each later rule |
 
 ## Why it exists
 
