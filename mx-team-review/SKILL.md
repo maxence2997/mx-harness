@@ -45,6 +45,11 @@ that declares auto-proceed for a gate), skip the pause**: save and display
 the report, then return control — triage happens in the orchestrator's
 next step. When invoked directly by the user, Step 6 applies as written.
 
+An orchestrator may also ask for the single-pass path (mx-flow's lite
+route does): use Step 4B whatever the diff size and whether or not the
+Agent tool is available, and say so in the report header. Step 1.5's
+docs-only path still takes precedence.
+
 ---
 
 ## Step 1: Parse Arguments and Determine Mode
@@ -292,18 +297,22 @@ If there are no highlights, omit the ✨ Highlights section entirely.
 
 **Output actions:**
 
-1. Detect active feature:
-   - Resolve repo root: `REPO_ROOT=$(git rev-parse --show-toplevel)`
-   - If running inside a linked worktree, `.mx/` lives in the MAIN
-     repository, not the worktree — resolve it too:
-     `MAIN_ROOT=$(cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd)`
-     (in a normal checkout `MAIN_ROOT` resolves to the same directory as
-     `REPO_ROOT`)
-   - Look for any `.mx/*/plan.md` under `$REPO_ROOT`, then under
-     `$MAIN_ROOT` — take the first match as the active feature
-   - If found → report directory is `.mx/<name>/tmp/` (create if needed)
-   - If not found → report directory is `/tmp/review-reports/` on Unix or
-     `%TEMP%\review-reports\` on Windows (create if needed)
+1. Resolve the report directory — exactly one (`/mx-review-triage` reads
+   from the directory this rule gives):
+   - `.mx/` lives in the main repository, also when running inside a linked
+     worktree. `<main-root>` is the output of:
+     `cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd`
+     (not a git repository → no active feature, and `<repo>` is the
+     current directory's base name)
+   - The active feature is the `<name>` for which
+     `<main-root>/.mx/<name>/plan.md` exists and the current branch
+     (`git branch --show-current`) is `<name>` or ends in `/<name>`.
+   - Active feature → `<main-root>/.mx/<name>/tmp/`
+   - None → `/tmp/review-reports/<repo>/` on Unix or
+     `%TEMP%\review-reports\<repo>\` on Windows, where `<repo>` is the base
+     name of `<main-root>`
+
+   Create the directory if needed.
 2. Save the report as `{report-dir}/review-{YYYYMMDD-HHmmss}.md`
 3. Display the full report in the terminal
 
@@ -335,7 +344,7 @@ Done. Display the saved report path with a reminder:
 📄 Report saved: {report-dir}/review-{timestamp}.md
 ```
 
-If saved to `/tmp/review-reports/`, add a note:
+If saved under `/tmp/review-reports/`, add a note:
 ```
 ⚠️  No active feature detected — report saved to /tmp (cleared on reboot). Run from within a feature workflow to save under .mx/<name>/tmp/ instead.
 ```

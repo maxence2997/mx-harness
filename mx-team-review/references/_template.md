@@ -51,37 +51,19 @@ Priorities are fixed in `principles.md` — do not restate them here. This file 
 
 ---
 
-## Test Coverage
+## Tests — [Language] Specifics
 
-**Business logic must have tests. Infrastructure layer (DB migrations, SDK wrappers) is exempt.**
+What to test, required scenarios, naming and determinism are in `principles.md` §P1 — Component Test. Do not restate them here.
 
-Decision rule: "If this logic is wrong, will the business break?" → yes = must test.
-
-Required scenarios:
-- ✅ Happy path
-- ✅ Edge cases (null, zero, empty, boundary values)
-- ✅ Error path (behavior when dependencies fail)
-- ✅ Business rule violations (inputs that should be rejected)
-
-**Test naming convention:** `MethodName_StateUnderTest_ExpectedBehavior`
+[Describe only the language's test tooling and APIs: clock injection, forbidden wall-clock calls, deterministic-environment APIs]
 
 ---
 
-## Comments (Why)
+## Comments — [Language] Specifics
 
-Code says what. Comments say why.
+The comment rules are in `principles.md` §P2 — Comment (Why). Do not restate them here.
 
-**Forbidden comments (say what, not why):**
-```[lang]
-// ❌ calls the repository to save the order
-// ❌ increment counter
-```
-
-**Required Why contexts:**
-- Non-obvious numbers (why retry 3 times, why timeout 30s)
-- Workarounds for known upstream bugs or limitations
-- Business rules enforced in code (rates, limits, thresholds)
-- TODO/FIXME must include an issue link or clear reason
+[Describe only language-specific comment conventions, e.g. doc-comment syntax; delete this section if there are none]
 
 ---
 
@@ -107,8 +89,7 @@ Code says what. Comments say why.
 - [e.g. unnecessary boxing, buffer reuse]
 
 **Caching:**
-- High-frequency, low-change data without a cache strategy is a `suggestion` (rule area P2).
-- Cache TTL must be justified in a comment.
+- [e.g. the language's atomic get-or-create cache API; the rule itself is in `principles.md` §P2 — Performance]
 
 ---
 

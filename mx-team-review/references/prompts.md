@@ -27,7 +27,7 @@ Each reviewer must produce a JSON object with this structure:
       "line": 42,
       "severity": "error | warning | suggestion",
       "confidence": "high | medium | low — how likely the issue is real",
-      "category": "logging | race-condition | testing | comment | exception | performance | async | di | architecture",
+      "category": "logging | race-condition | testing | comment | exception | performance | async | di | architecture | simplicity | scope-creep | metrics | naming",
       "message": "Description of the issue",
       "suggestion": "Concrete improvement, may include a code snippet"
     }
@@ -225,7 +225,7 @@ Output a single JSON object:
       "file": "relative/path",
       "line": 42,
       "severity": "error | warning | suggestion",
-      "category": "logging | race-condition | testing | comment | exception | performance | async | di | architecture",
+      "category": "<the reviewer finding's category, unchanged; for a merged entry, that of the finding whose message you kept>",
       "message": "Clear description of the issue",
       "suggestion": "Concrete improvement, may include a code snippet"
     }

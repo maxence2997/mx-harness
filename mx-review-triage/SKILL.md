@@ -55,18 +55,14 @@ unresponded comments remain (Step 7).
 ## Step 1 — Determine source
 
 ### If `--source review`
-Find the most recent review report:
-1. Resolve repo root: `REPO_ROOT=$(git rev-parse --show-toplevel)`. If
-   running inside a linked worktree, also resolve the main repository root
-   (`.mx/` lives there):
-   `MAIN_ROOT=$(cd "$(dirname "$(git rev-parse --git-common-dir)")" && pwd)`
-   (in a normal checkout MAIN_ROOT resolves to the same directory as REPO_ROOT)
-2. Check `.mx/*/tmp/review-*.md` under `$REPO_ROOT` and `$MAIN_ROOT`
-   (project-local active feature path)
-3. Fall back to `/tmp/review-reports/` (Unix) or `%TEMP%\review-reports\` (Windows)
-
-Pick the file with the latest modification time across both locations.
-If no report exists in either location, report the error and stop.
+Resolve the report directory with the rule `/mx-team-review` saves by:
+`${CLAUDE_SKILL_DIR}/../mx-team-review/SKILL.md` Step 5, "Resolve the report
+directory" (if that file is missing, ask the user for the report path). It
+gives exactly one directory: the current branch's feature directory, or
+this repository's fallback directory, which may hold a report made on
+another branch — say which report you picked, with its timestamp. Use the
+`review-*.md` in it with the latest modification time; never read a report
+from any other directory. If it holds no report, report the error and stop.
 
 ### If `--source pr <id|url>`
 Detect the platform from the repo's remote URL:
@@ -89,7 +85,7 @@ If zero unresponded comments remain, report "No unresponded comments." and stop.
 ### If no argument (direct invocation only)
 
 Auto-detect:
-1. `.mx/*/tmp/review-*.md` (project-local) or the OS temp review-reports directory has a file modified within the last hour, and there is no open PR → use `--source review` and say so
+1. The report directory (resolved as under `--source review`) has a report modified within the last hour, and there is no open PR → use `--source review` and say so
 2. Current branch has an open PR (`gh pr view` or `glab mr view` succeeds), and there is no such report → use `--source pr` and say so
 3. Both available → ask user which source to use
 4. Neither available → ask user
@@ -102,7 +98,9 @@ Auto-detect:
 
 For each finding, extract:
 - **Location**: file and line (or `—` if not applicable)
-- **Category**: bug, correctness, design, security, performance, style/nitpick, question, suggestion
+- **Category**: `--source review` — the report's `[category]`, carried over
+  unchanged; `--source pr` — one of bug, correctness, design, security,
+  performance, style/nitpick, question, suggestion
 - **Severity**: classify using `references/SEVERITY.md`, including its mapping from
   the report's 🔴 / 🟡 / 🔵 severities
 
@@ -157,8 +155,8 @@ Briefly explain any non-obvious triage decisions after the table.
 Then, by source:
 - `--source pr`: **do not post any reply, make changes, or push yet** —
   wait for user approval (replies are public and not retractable).
-  Approving the table also approves pushing the Fix-now commits to the PR
-  branch before the replies that cite them go out.
+  Approving the table also approves pushing the Fix-now and `TODOS.md`
+  commits to the PR branch before the replies that cite them go out.
   (Orchestrated mode: treat "Fix now" as approved and continue — see above.)
 - `--source review`: execute the "Fix now" bucket immediately after showing the
   table; pause only for items whose fix touches files outside the reviewed diff or
@@ -178,15 +176,19 @@ missing, use the bare formats below.
 **Fix now** — make the code change, then:
 - `--source review`: commit with `/mx-commit` (pass `--auto` when running
   under an orchestrator's auto-proceed gate; default interactive otherwise)
-- `--source pr`: commit each fix; once every Fix-now commit exists, push
-  the branch once (plain `git push`, never force — if it is rejected, stop
+- `--source pr`: commit each fix; once every Fix-now commit and the
+  Track commit (if any) exist, push the branch once (plain `git push`, never force — if it is rejected, stop
   and report instead of replying), then reply on the PR/MR:
   `Fixed in {hash}. {what changed and why}`
 
 **Track** — append the entry to `<repo root>/TODOS.md`, creating the file with a
 `# TODOS` heading if it does not exist. Entry format:
 `- [ ] <sev> <file:line> — <finding>; <consequence if left> (from review <date>)`
-- `--source pr`: reply `Tracked in TODOS.md — {reason}`
+`<repo root>` is the checkout the fixes are made in
+(`git rev-parse --show-toplevel` — inside a worktree, the worktree). Commit
+`TODOS.md` as one commit, the way Fix now commits for the active source.
+- `--source pr`: push as under Fix now — also when there is no Fix-now
+  commit — then reply `Tracked in TODOS.md — {reason}`
 
 **Skip (won't fix)**:
 - `--source pr`: reply `Won't fix. {clear reasoning}`

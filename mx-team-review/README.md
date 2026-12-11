@@ -5,11 +5,11 @@ Multi-perspective code review using three AI review agents (Senior Engineer, SRE
 ## How it works
 
 1. Parses git diff or reads files directly
-2. Right-sizes the review — a docs/config-only diff gets a single Future Maintainer pass, and a small single-file diff runs in single-pass mode
+2. Right-sizes the review — a docs/config-only diff gets a single Future Maintainer pass, and a small single-file diff — or any diff an orchestrator asks it for — runs in single-pass mode
 3. Detects programming languages from file extensions
 4. Runs three independent review perspectives (parallel when possible), unless step 2 scaled the review down
 5. Tech Lead synthesizes findings — deduplicates, resolves conflicts, filters noise (skipped on the scaled-down path)
-6. Saves the report to `.mx/<name>/tmp/` (or `/tmp/review-reports/` if no active feature) and displays it
+6. Saves the report to `.mx/<name>/tmp/` for the feature matching the current branch (or `/tmp/review-reports/<repo>/` if there is none) and displays it
 7. Presents the report for interactive review (skipped when an orchestrator invoked it)
 
 The report header states which path was taken, and flags any perspective that failed or did not confirm reading the standards — a degraded review never looks like a clean one.
@@ -51,4 +51,4 @@ Use after completing a milestone in the TDD phase, before `/mx-review-triage`:
 TDD (tasks done) → mx-team-review → mx-review-triage --source review
 ```
 
-The report is saved to `.mx/<name>/tmp/` and automatically picked up by `/mx-review-triage --source review`.
+The report is saved to the directory from step 6 of "How it works" and picked up from there by `/mx-review-triage --source review`.

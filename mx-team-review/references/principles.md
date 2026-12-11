@@ -129,6 +129,8 @@ E1 — Edge case: concurrent requests
 
 ### Unit Test Coverage
 
+Business logic must have tests; the infrastructure layer (DB migrations, SDK wrappers) is exempt. Decision rule: "If this logic is wrong, will the business break?" — yes means it must be tested.
+
 Every tested unit should cover:
 
 | Scenario | Description |
@@ -308,7 +310,7 @@ Code already tells you WHAT it does. Comments must explain:
 
 | Situation | Example |
 |-----------|---------|
-| Non-obvious algorithm or magic number | Why retry 3 times? Why timeout 30s? |
+| Non-obvious algorithm or magic number | Why retry 3 times? Why timeout 30s? Why this cache TTL? |
 | Framework default overridden | Why we bypass the default behavior |
 | Business rule enforcement | Rate calculation, fee logic, eligibility rules |
 | Known external limitation / workaround | Third-party bug, API quirk |
@@ -346,6 +348,7 @@ await repo.SaveAsync(order);
 | Unnecessary allocation in hot paths | Creating objects/buffers inside tight loops |
 | Client/connection not reused | Creating new HTTP clients or DB connections per request |
 | Blocking async | Synchronously waiting on async operations (deadlock risk) |
+| No cache strategy | High-frequency, low-change data read from its source on every call — flag as `suggestion` |
 
 These are not premature optimization concerns — they are production-impacting patterns that should be flagged during review.
 
