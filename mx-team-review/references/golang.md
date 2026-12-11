@@ -91,6 +91,9 @@ json.Unmarshal(data, &result) // dropping the return value is the same mistake
 if err := os.Remove(tmpFile); err != nil {
     slog.Warn("failed to remove temp file", "path", tmpFile, "error", err)
 }
+if err := json.Unmarshal(data, &result); err != nil {
+    return fmt.Errorf("decode result: %w", err)
+}
 ```
 
 **Error wrap with `%w` to preserve error chain:**

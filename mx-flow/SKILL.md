@@ -162,7 +162,7 @@ Each phase below is a skeleton — purpose, in/out, gate, guards; its procedure 
    the current branch, where it would stay unpushed and outside the
    feature's PR (Phase 4 branches from the remote base):
    ```bash
-   cd <MAIN_ROOT>
+   cd <repo-root>
    git check-ignore -q .mx/ || echo '.mx/' >> "$(git rev-parse --git-path info/exclude)"
    ```
 4. **Read relevant context** — the files the topic names, the code next
