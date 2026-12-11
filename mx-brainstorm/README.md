@@ -30,4 +30,4 @@ Whichever files are written have lasting value after implementation is done.
 - Bows out when the change is too small for a spec to add anything beyond the diff
 - Hard gate: no code is written until the user approves the design spec — approval means saying so, in words; silence or a comment on the content is not approval
 - Creates `~/.mx/<project>/<name>/` for permanent spec storage (and the ADR, when one is written)
-- Hand-off: after approval, use `/mx-flow` to continue the workflow
+- Hand-off: after approval, use `/mx-flow <name>` — it confirms the spec with you, then plans and builds

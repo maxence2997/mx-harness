@@ -225,7 +225,7 @@ following. Drop the ADR line entirely when Step 5 wrote no ADR:
 ```
 Design spec saved to ~/.mx/<project>/<name>/spec.md
 ADR saved to ~/.mx/<project>/<name>/adr.md
-Ready for /mx-flow — this will decompose the spec into tasks and continue the workflow.
+Ready for /mx-flow <name> — it confirms this spec with you, then plans and builds it.
 ```
 
 Do not invoke mx-flow automatically. The user invokes it. When invoked

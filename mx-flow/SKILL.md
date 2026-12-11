@@ -4,7 +4,7 @@ description: >
   Full development workflow orchestrator: brainstorm → plan → worktree →
   convergent TDD/review loop → verify → PR. One human gate (spec approval);
   all other gates auto-proceed. Use when starting a feature or significant
-  change from scratch. Usage: /mx-flow <topic>; /mx-flow status [name];
+  change, with or without an existing spec. Usage: /mx-flow <topic|name>; /mx-flow status [name];
   /mx-flow finish <name>.
 author: Maxence Yang
 github: https://github.com/maxence2997/mx-harness
@@ -35,7 +35,7 @@ not run the command again during this skill run, even if it reported a failure.
 ## Trigger
 
 ```
-/mx-flow <topic>          ← full pipeline: idea to PR
+/mx-flow <topic|name>     ← full pipeline: idea to PR; a feature that already has a spec continues from it
 /mx-flow status [name]    ← where every feature stands, next command
 /mx-flow finish <name>    ← post-merge cleanup (read references/finish.md and follow it)
 ```
@@ -82,7 +82,7 @@ opportunities, not "y/n continue" prompts.
 
 | Gate | Behaviour |
 |------|-----------|
-| **GATE 1 — Spec** | **Human.** Show the draft spec; discuss and adjust until the user explicitly confirms. Do not proceed without approval. With the approval, state the default execution mode (inline / delegated) for Phase 5a; the user may switch at any time. |
+| **GATE 1 — Spec** | **Human.** Show the spec (new draft or existing file); discuss and adjust until the user explicitly confirms. Do not proceed without approval. With the approval, state the default execution mode (inline / delegated) for Phase 5a; the user may switch at any time. |
 | **GATE 2 — Task list** | Auto. After the plan checks, show the task list for visibility, then proceed immediately. |
 | **GATE 3 — Triage** | Auto. Show the triage report, auto-approve all "fix" items, execute immediately. |
 | **GATE 4 — PR** | Auto. Draft and publish the PR autonomously; show the draft for visibility. Pause only if the agent cannot determine how to proceed (no remote, ambiguous platform, missing credentials). |
@@ -141,7 +141,8 @@ Each phase below is a skeleton — purpose, in/out, gate, guards; its procedure 
 ## Phase 0 — Initialize
 
 1. Derive the feature name from the topic (kebab-case, ≤ 4 words).
-   Example: `write-timeout-error-propagation`
+   Example: `write-timeout-error-propagation`. A topic that is the name of
+   an existing directory under `~/.mx/<project>/` is that feature.
 2. Resolve GLOBAL_MX and LOCAL_MX per the path resolution section above
 3. Create both directories if they do not exist
 4. **Keep `.mx/` out of git** — when git does not ignore it yet, add it to
@@ -163,7 +164,7 @@ Each phase below is a skeleton — purpose, in/out, gate, guards; its procedure 
 ```
 mx-flow started
 Feature : <feature-name>
-Spec    : ~/.mx/<project>/<name>/spec.md (will be written after GATE 1)
+Spec    : ~/.mx/<project>/<name>/spec.md (say which: written in Phase 1 / existing, confirmed at GATE 1)
 Plan    : .mx/<name>/plan.md
 Phase   : 1 — Brainstorm
 ```
@@ -172,7 +173,16 @@ Do this before asking any questions.
 
 ## Phase 1 — Brainstorm
 
-Run /mx-brainstorm with the following context:
+**Existing spec** — when `GLOBAL_MX/spec.md` is already there (written by
+/mx-brainstorm or an earlier run), do not brainstorm again:
+
+- `LOCAL_MX/plan.md` also exists → the feature is past planning: show `/mx-flow status <name>`'s next action and stop.
+- The user did not pass that exact name, or status classifies the feature Done (archived) → say which feature matched and ask: continue it, or start a new one under another name. Never overwrite another feature's spec.
+- Otherwise display the spec in full and run GATE 1 on it. A file on disk is not an approval.
+- A requested change → edit `spec.md`, re-display, ask again. A change of approach → run /mx-brainstorm as below.
+- Approved → Phase 2. No `adr.md` and the spec weighs two or more approaches → apply mx-brainstorm Step 5 first.
+
+Otherwise run /mx-brainstorm with the following context:
 - The GLOBAL_MX directory has already been created in Phase 0
 - The topic is already provided — begin asking clarifying questions immediately, do not ask if the user wants to start
 
@@ -181,8 +191,9 @@ Follow mx-brainstorm's full procedure. It owns the spec and ADR output
 yourself: propose 2–3 distinct approaches, get an explicit approval, write
 spec.md to GLOBAL_MX — do not skip the gate.
 
-**GATE 1**: Present the draft spec. Do not proceed until the user
-explicitly confirms.
+**GATE 1** (both paths): Present the spec. Do not proceed until the user
+approves in words that name approval — a question or a comment on the
+content is not approval.
 
 With the spec approval, state (do not ask) the Phase 5a execution mode — the default is
 `inline`, the parent running the TDD cycle itself (both modes are defined in

@@ -7,12 +7,12 @@ Full development workflow orchestrator. One command to run the entire process fr
 ## Usage
 
 ```
-/mx-flow <topic>          # full pipeline: idea to PR
+/mx-flow <topic|name>     # full pipeline: idea to PR
 /mx-flow status [name]    # where every feature stands, and the next command
 /mx-flow finish <name>    # post-merge cleanup
 ```
 
-_Rough or detailed — the agent will ask what it needs._
+_Rough or detailed — the agent will ask what it needs. Pass the name of a feature that already has a spec (from `/mx-brainstorm`) and mx-flow confirms that spec with you instead of brainstorming again._
 
 **Not this skill** when the change is one obvious edit with no design choice — a rename, a
 constant, a one-file fix. mx-flow's cost is the spec and the review loop; do it directly
@@ -122,7 +122,7 @@ them.
 | Stage | Condition | Next action |
 |-------|-----------|-------------|
 | 0 — Nothing | No `spec.md`, no `plan.md`, no worktree | `/mx-brainstorm <topic>` or `/mx-flow <topic>` |
-| 1 — Spec | `spec.md` exists, no `plan.md` | `/mx-flow <topic>` (re-runs brainstorm), or plan manually |
+| 1 — Spec | `spec.md` exists, no `plan.md` | `/mx-flow <name>` — confirms the existing spec, then plans |
 | 2 — Plan | `plan.md` exists, no worktree | Resume the mx-flow session, or create the worktree yourself |
 | 3 — TDD | worktree exists, tasks pending | Continue the TDD loop — names the next `[ ]` task |
 | 4 — Review | All tasks `[x]`, no review report | `/mx-team-review` |

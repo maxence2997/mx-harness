@@ -105,14 +105,14 @@ List them all so the user can choose.
 
 For the focused feature (or the single active one if only one exists), output the concrete next step — a command where one exists:
 
-mx-flow has no phase re-entry point: `/mx-flow <topic>` always restarts at Phase 0 and
-re-runs the spec-approval gate. Stages 1–3 therefore continue by hand or in the session
-that started them.
+mx-flow re-enters at one point only: `/mx-flow <name>` on a feature with a spec and no
+plan confirms that spec at the spec-approval gate and continues with the plan. Stages 2–3
+continue by hand or in the session that started them.
 
 | Stage | Next action |
 |---|---|
 | 0 | `/mx-brainstorm <topic>` or `/mx-flow <topic>` |
-| 1 | Run `/mx-flow <topic>` — it will re-run brainstorm; or plan manually |
+| 1 | `/mx-flow <name>` — confirms the existing spec, then plans |
 | 2 | Resume the mx-flow session that wrote the plan (it continues with the worktree), or create the worktree yourself and work there |
 | 3 | Continue the TDD loop — next task: first `[ ]` task in `plan.md`. Resume in the existing session, or run that task directly |
 | 4 | `/mx-team-review` |
