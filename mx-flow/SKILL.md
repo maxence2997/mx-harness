@@ -188,7 +188,7 @@ Otherwise run /mx-brainstorm with the following context:
 
 Follow mx-brainstorm's full procedure. It owns the spec and ADR output
 (written to GLOBAL_MX). If mx-brainstorm is not installed, run GATE 1
-yourself: propose 2–3 distinct approaches, get an explicit approval, write
+yourself: propose the approaches that really differ (one is enough) with a recommendation, get an explicit approval, write
 spec.md to GLOBAL_MX — do not skip the gate.
 
 **GATE 1** (both paths): Present the spec. Do not proceed until the user

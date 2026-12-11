@@ -2,7 +2,7 @@
 
 Turn a rough idea into an approved design spec before any code is written.
 
-Asks all its clarifying questions in one batch — each with a proposed default — proposes 2-3 approaches with trade-offs, and saves the agreed design spec to `~/.mx/<project>/<name>/spec.md`. Records an ADR with the options and rationale when there was a real choice to record; otherwise the decision stays in the spec. Nothing gets built until the design spec is approved.
+Asks its clarifying questions in one batch — each with a proposed default — presents the approaches that really differ with a recommendation, and saves the agreed design spec to `~/.mx/<project>/<name>/spec.md`. Records an ADR with the options and rationale when there was a real choice to record; otherwise the decision stays in the spec. Nothing gets built until the design spec is approved.
 
 ## Usage
 
@@ -26,7 +26,8 @@ Whichever files are written have lasting value after implementation is done.
 
 ## Notes
 
-- Clarifying questions arrive as one numbered batch, each marked [design] (changes the approach) or [detail]; every design question is asked, however many there are, and a long batch lists the details last as defaults; answer any subset — unanswered items take the stated default, and open details are recorded in the spec as assumptions
+- Only questions that can change the approach are asked, as one numbered batch, one line each with a proposed default; answer any subset — unanswered items take the stated default. Details are not asked: they are recorded in the spec as assumptions for you to review at approval
+- One reasonable approach is presented as one; two or three are listed only when they really differ. A recommendation always follows — the smallest approach that solves the problem — and you decide
 - Bows out when the change is too small for a spec to add anything beyond the diff
 - Hard gate: no code is written until the user approves the design spec — approval means saying so, in words; silence or a comment on the content is not approval
 - Creates `~/.mx/<project>/<name>/` for permanent spec storage (and the ADR, when one is written)
