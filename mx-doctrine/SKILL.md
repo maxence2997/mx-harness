@@ -50,6 +50,7 @@ matter — you rarely need to invoke this skill explicitly.
 | `references/delegation-templates.md` | When writing any sub-agent prompt — search, implement, refactor, research, review, read-back |
 | `references/maintenance.md` | Before editing ANY mx-harness file (repo or installed copy) |
 | `references/diagnosis.md` | To understand why the suite is structured this way; when re-auditing for bloat (procedure at the bottom of that file) |
+| `references/findings-log.md` | When a skill behaves oddly and you want the dated incident behind a rule; when writing a new lesson down |
 
 On `/mx-doctrine <topic>`: pick the file(s) whose row above matches the
 topic, read them, and answer or apply. On bare `/mx-doctrine`: print the
